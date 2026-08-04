@@ -61,6 +61,7 @@ from adapters.scE2G_adapter import scE2G
 from adapters.DUAL_IPA_coding_variant_scores_adapter import DUALIPAAdapter
 from adapters.variant_painting_coding_variant_scores_adapter import VariantPaintingAdapter
 from adapters.gene_programs_adapter import GenePrograms
+from adapters.semi_qY2H_adapter import SemiQY2H
 
 ADAPTERS = [
     AFGRCAQtl,
@@ -119,6 +120,7 @@ ADAPTERS = [
     scE2G,
     SEMMotif,
     SEMPred,
+    SemiQY2H,
     SGE,
     STARRseqVariantBiosample,
     TopLD,
