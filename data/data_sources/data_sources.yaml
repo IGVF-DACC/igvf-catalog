@@ -3457,3 +3457,23 @@ VariantPaintingAdapter.coding_variants_phenotypes:
   command: python3 data_parser.py --adapter VariantPaintingAdapter --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_variant_painting_{datafile}.jsonl --label coding_variants_phenotypes
   datafiles:
     - https://api.data.igvf.org/tabular-files/IGVFFI9499PJFU/@@download/IGVFFI9499PJFU.tsv.gz
+
+# Example: python3 data_parser.py --adapter SemiQY2H --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI2460BBXY.tsv.gz --output-bucket-key coding_variants_proteins_proteins/coding_variants_proteins_proteins_semi_qY2H_IGVFFI2460BBXY.jsonl --label coding_variants_proteins_proteins
+SemiQY2H.coding_variants_proteins_proteins:
+  collection: coding_variants_proteins_proteins
+  params:
+    - label
+  pypy3: false
+  command: python3 data_parser.py --adapter SemiQY2H --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --output-bucket-key coding_variants_proteins_proteins/coding_variants_proteins_proteins_semi_qY2H_{datafile}.jsonl --label coding_variants_proteins_proteins
+  datafiles:
+    - https://api.data.igvf.org/tabular-files/IGVFFI2460BBXY/@@download/IGVFFI2460BBXY.tsv.gz
+
+# Example: python3 data_parser.py --adapter SemiQY2H --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI7393MGJK.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_semi_qY2H_IGVFFI7393MGJK.jsonl --label coding_variants_phenotypes
+SemiQY2H.coding_variants_phenotypes:
+  collection: coding_variants_phenotypes
+  params:
+    - label
+  pypy3: false
+  command: python3 data_parser.py --adapter SemiQY2H --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_semi_qY2H_{datafile}.jsonl --label coding_variants_phenotypes
+  datafiles:
+    - https://api.data.igvf.org/tabular-files/IGVFFI7393MGJK/@@download/IGVFFI7393MGJK.tsv.gz
