@@ -140,7 +140,7 @@ def test_dbNSFP_adapter_resolves_met1_placeholder_hgvsp():
     resulting amino acid unresolved - fill in the '?' from aaalt (column 5)."""
     writer = SpyWriter()
     adapter = DbNSFP(
-        filepath='./tests/fixtures/dbNSFP4.5a_variant.chrY_sample', writer=writer)
+        filepath='./tests/fixtures/IGVFFI3605PGCI_dbNSFP4.5a_variant.chrY_sample', writer=writer)
 
     data_line = ['.'] * 143
     data_line[0] = 'Y'
