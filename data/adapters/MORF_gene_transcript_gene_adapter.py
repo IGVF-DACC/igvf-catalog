@@ -13,6 +13,7 @@ from adapters.helpers import (
     MAX_NEG_LOG10_PVALUE,
     get_file_fileset_by_accession_in_arangodb,
     get_gene_map_from_arangodb,
+    normalize_ensembl_gene_id,
 )
 from adapters.writer import Writer
 from db.arango_db import ArangoDB
@@ -32,7 +33,6 @@ from db.arango_db import ArangoDB
 
 _ENST_RE = re.compile(
     r'(?<![\w.])(ENST[0-9]{11}(?:_PAR_Y)?)(?:\.[0-9]+)?(?![\w.])')
-_ENSG_RE = re.compile(r'^(ENSG[0-9]{11}(?:_PAR_Y)?)(?:\.[0-9]+)?$')
 _REFSEQ_RE = re.compile(r'(?:N[MR]|X[MR])_\d+(?:\.\d+)?')
 _NA_VALUES = frozenset({'', 'NA', 'NaN', 'nan', 'None', '.'})
 
@@ -148,14 +148,14 @@ class MORFGeneTranscriptGene(BaseAdapter):
             return MAX_NEG_LOG10_PVALUE
         return -1 * math.log10(p_value)
 
-    @classmethod
-    def _normalize_ensembl_gene_id(cls, gene_id: str) -> Optional[str]:
+    @staticmethod
+    def _normalize_ensembl_gene_id(gene_id: str) -> Optional[str]:
         if not gene_id:
             return None
-        match = _ENSG_RE.match(gene_id.strip())
-        if not match:
+        try:
+            return normalize_ensembl_gene_id(gene_id)
+        except ValueError:
             return None
-        return match.group(1)
 
     @staticmethod
     def _parse_transcript_ids(refseq_and_gencode_id: str) -> tuple[list[str], list[str]]:

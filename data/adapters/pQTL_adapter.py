@@ -9,6 +9,7 @@ from adapters.helpers import (
     bulk_check_variants_in_arangodb,
     get_file_fileset_by_accession_in_arangodb,
     load_variant,
+    normalize_ensembl_gene_id,
 )
 from adapters.writer import Writer
 from adapters.gene_validator import GeneValidator
@@ -122,6 +123,11 @@ class pQTL(BaseAdapter):
         protein_ids = row[9].split(',')
 
         gene_id = row[22] if row[22] and row[22] != '-' else None
+        if gene_id:
+            try:
+                gene_id = normalize_ensembl_gene_id(gene_id)
+            except ValueError:
+                gene_id = None
         if gene_id:
             is_valid_gene_id = self.gene_validator.validate(gene_id)
             if not is_valid_gene_id:

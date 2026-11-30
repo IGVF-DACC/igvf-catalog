@@ -712,13 +712,16 @@ def build_variant_coding_variant_key(variant_id, coding_variant_id):
 
 
 def normalize_ensembl_gene_id(value: str) -> str:
-    """Normalize a human Ensembl gene ID, preserving an optional _PAR_Y suffix.
+    """Normalize a human (ENSG) or mouse (ENSMUSG) Ensembl gene ID, preserving an
+    optional _PAR_Y suffix.
 
     Strip whitespace and numeric versions; reject malformed IDs with ValueError.
-    This checks ID syntax only, not membership in the catalog gene collection.
+    This checks ID syntax only, not membership in the catalog gene collection
+    (genes vs mm_genes) - callers that need to confirm a specific organism should
+    still validate against the right collection (e.g. via GeneValidator).
     """
     gene = re.sub(r'\.\d+(?=_PAR_Y$|$)', '', value.strip())
-    if not re.fullmatch(r'ENSG[0-9]{11}(?:_PAR_Y)?', gene):
+    if not re.fullmatch(r'(?:ENSG|ENSMUSG)[0-9]{11}(?:_PAR_Y)?', gene):
         raise ValueError(f'Invalid Ensembl gene ID: {gene!r}')
     return gene
 

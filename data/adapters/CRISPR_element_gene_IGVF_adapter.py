@@ -8,7 +8,7 @@ from typing import Dict, List, Optional, Tuple
 
 from adapters.archive_utils import get_file_accession
 from adapters.base import BaseAdapter
-from adapters.helpers import MAX_NEG_LOG10_PVALUE, build_regulatory_region_id, get_file_fileset_by_accession_in_arangodb
+from adapters.helpers import MAX_NEG_LOG10_PVALUE, build_regulatory_region_id, get_file_fileset_by_accession_in_arangodb, normalize_ensembl_gene_id
 from adapters.gene_validator import GeneValidator
 from adapters.writer import Writer
 
@@ -100,13 +100,14 @@ class CRISPRElementGeneIGVF(BaseAdapter):
         if not gene_id:
             return gene_id
         normalized = gene_id.strip().rstrip(');,')
-        # Accept IDs like ENSG00000174038.13 by stripping version suffix.
-        normalized = re.sub(
-            r'^((?:ENSG|ENSMUSG)[0-9]{11}(?:_PAR_Y)?)\.[0-9]+$',
-            r'\1',
-            normalized
-        )
-        return normalized
+        # Accept IDs like ENSG00000174038.13 by stripping version suffix - fall back
+        # to the punctuation-stripped (but otherwise unvalidated) value for anything
+        # that isn't a syntactically valid Ensembl gene ID, since _is_ensembl_gene_id()
+        # is the actual validation gate downstream.
+        try:
+            return normalize_ensembl_gene_id(normalized)
+        except ValueError:
+            return normalized
 
     @staticmethod
     def _parse_bool(value):

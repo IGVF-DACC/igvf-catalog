@@ -7,7 +7,7 @@ from typing import Optional
 from adapters.archive_utils import get_file_accession
 from adapters.base import BaseAdapter
 from adapters.gene_validator import GeneValidator
-from adapters.helpers import bulk_check_variants_in_arangodb, load_variant, get_file_fileset_by_accession_in_arangodb
+from adapters.helpers import bulk_check_variants_in_arangodb, load_variant, get_file_fileset_by_accession_in_arangodb, normalize_ensembl_gene_id
 from adapters.writer import Writer
 
 # CRISPR-Millipede outputs for CD19 enhancer screens omit a gene column; readout is always CD19.
@@ -165,7 +165,7 @@ class CRISPRVariantGene(BaseAdapter):
         spdi_to_row = {}
         skipped_spdis = []
         for row in chunk:
-            gene = row[7]
+            gene = normalize_ensembl_gene_id(row[7])
             if not self.gene_validator.validate(gene):
                 raise ValueError(f'{gene} is not a valid gene.')
 
