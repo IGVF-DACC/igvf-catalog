@@ -10,6 +10,7 @@ from adapters.helpers import (
     bulk_check_variants_in_arangodb,
     get_file_fileset_by_accession_in_arangodb,
     load_variant,
+    normalize_ensembl_gene_id,
 )
 from adapters.writer import Writer
 from adapters.gene_validator import GeneValidator
@@ -108,7 +109,10 @@ class AFGREQtl(BaseAdapter):
                 f'Skipped {skipped_missing} row(s) - variant not found in variants collection')
 
     def write_edge(self, variant_id, row):
-        gene_id = row[7].split('.')[0]
+        try:
+            gene_id = normalize_ensembl_gene_id(row[7])
+        except ValueError:
+            return
         is_gene_id_valid = self.gene_validator.validate(gene_id)
         if not is_gene_id_valid:
             return

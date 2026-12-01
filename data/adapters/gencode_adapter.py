@@ -4,7 +4,7 @@ from typing import Optional
 
 from adapters.archive_utils import get_file_accession
 from adapters.base import BaseAdapter
-from adapters.helpers import get_file_fileset_by_accession_in_arangodb
+from adapters.helpers import get_file_fileset_by_accession_in_arangodb, normalize_ensembl_gene_id
 from adapters.writer import Writer
 # Example genocde gtf input file:
 # ##description: evidence-based annotation of the human genome (GRCh38), version 43 (Ensembl 109)
@@ -128,9 +128,7 @@ class Gencode(BaseAdapter):
             transcript_key = info['transcript_id'].split('.')[0]
             if info['transcript_id'].endswith('_PAR_Y'):
                 transcript_key = transcript_key + '_PAR_Y'
-            gene_key = info['gene_id'].split('.')[0]
-            if info['gene_id'].endswith('_PAR_Y'):
-                gene_key = gene_key + '_PAR_Y'
+            gene_key = normalize_ensembl_gene_id(info['gene_id'])
             # map chr name for scaffold/patched regions, use ucsc-style names like chr8_KZ208915v1_fix
             chr = data[Gencode.INDEX['chr']]
             if not chr.startswith('chr'):

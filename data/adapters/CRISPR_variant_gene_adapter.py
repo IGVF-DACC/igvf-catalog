@@ -7,7 +7,7 @@ from typing import Optional
 from adapters.archive_utils import get_file_accession
 from adapters.base import BaseAdapter
 from adapters.gene_validator import GeneValidator
-from adapters.helpers import bulk_check_variants_in_arangodb, load_variant, get_file_fileset_by_accession_in_arangodb
+from adapters.helpers import bulk_check_variants_in_arangodb, load_variant, get_file_fileset_by_accession_in_arangodb, normalize_ensembl_gene_id
 from adapters.writer import Writer
 
 # CRISPR-Millipede outputs for CD19 enhancer screens omit a gene column; readout is always CD19.
@@ -165,7 +165,7 @@ class CRISPRVariantGene(BaseAdapter):
         spdi_to_row = {}
         skipped_spdis = []
         for row in chunk:
-            gene = row[7]
+            gene = normalize_ensembl_gene_id(row[7])
             if not self.gene_validator.validate(gene):
                 raise ValueError(f'{gene} is not a valid gene.')
 
@@ -268,11 +268,16 @@ class CRISPRVariantGene(BaseAdapter):
         for variant in spdi_to_row:
             if variant in loaded_variants:
                 for row in spdi_to_row[variant]:
+                    # row[7] was already validated (post-normalization) back in
+                    # _process_variant_effects_chunk - normalize again here so the
+                    # edge actually references the same gene ID that was validated,
+                    # not whatever version-suffixed/raw form the source file used.
+                    gene_id = normalize_ensembl_gene_id(row[7])
                     neg_log10_pvalue_adj = float(row[12])
                     edge_props = {
-                        '_key': f'{variant}_{row[7]}_{self.file_accession}',
+                        '_key': f'{variant}_{gene_id}_{self.file_accession}',
                         '_from': f'variants/{variant}',
-                        '_to': f'genes/{row[7]}',
+                        '_to': f'genes/{gene_id}',
                         'effect_size': float(row[9]),
                         'log2FC': float(row[10]),
                         'neg_log10_pvalue': float(row[11]),

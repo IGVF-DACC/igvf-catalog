@@ -5,7 +5,7 @@ from typing import Optional
 
 from adapters.archive_utils import get_file_accession
 from adapters.base import BaseAdapter
-from adapters.helpers import build_regulatory_region_id, get_file_fileset_by_accession_in_arangodb
+from adapters.helpers import build_regulatory_region_id, get_file_fileset_by_accession_in_arangodb, normalize_ensembl_gene_id
 from adapters.writer import Writer
 from adapters.gene_validator import GeneValidator
 
@@ -191,7 +191,13 @@ class scE2G(BaseAdapter):
                         cell_annotation_term = cell_annotation_term_endpoint.split(
                             '/')[-1]
 
-                    gene_id = row[header_map['GeneEnsemblID']]
+                    gene_id_raw = row[header_map['GeneEnsemblID']]
+                    try:
+                        gene_id = normalize_ensembl_gene_id(gene_id_raw)
+                    except ValueError:
+                        self.logger.warning(
+                            f'Skipping row: gene "{gene_id_raw}" is not a valid gene.')
+                        continue
                     is_valid_gene_id = self.gene_validator.validate(gene_id)
                     if not is_valid_gene_id:
                         self.logger.warning(

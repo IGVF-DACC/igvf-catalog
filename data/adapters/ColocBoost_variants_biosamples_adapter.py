@@ -2,7 +2,7 @@ import csv
 import gzip
 import json
 from adapters.base import BaseAdapter
-from adapters.helpers import build_variant_id, load_variant, split_spdi, bulk_check_variants_in_arangodb, get_file_fileset_by_accession_in_arangodb
+from adapters.helpers import build_variant_id, load_variant, split_spdi, bulk_check_variants_in_arangodb, get_file_fileset_by_accession_in_arangodb, normalize_ensembl_gene_id
 from adapters.gene_validator import GeneValidator
 from typing import Optional
 from adapters.writer import Writer
@@ -192,6 +192,12 @@ class ColocBoostVariantBiosample(BaseAdapter):
                 continue
 
             gene_ensembl_raw = row['GeneEnsembl'].strip()
+            try:
+                gene_ensembl_raw = normalize_ensembl_gene_id(gene_ensembl_raw)
+            except ValueError:
+                self.logger.warning(
+                    f'Skipping {spdi}: invalid gene ID {gene_ensembl_raw}')
+                continue
             if not self.gene_validator.validate(gene_ensembl_raw):
                 self.logger.warning(
                     f'Skipping {spdi}: invalid gene ID {gene_ensembl_raw}')

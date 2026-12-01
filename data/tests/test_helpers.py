@@ -12,13 +12,15 @@ from adapters.helpers import normalize_ensembl_gene_id
     ('ENSG00000119707_PAR_Y', 'ENSG00000119707_PAR_Y'),
     ('ENSG00000119707.15_PAR_Y', 'ENSG00000119707_PAR_Y'),
     ('ENSG00000119707_PAR_Y.15', 'ENSG00000119707_PAR_Y'),
+    ('ENSMUSG00000000001', 'ENSMUSG00000000001'),
+    (' ENSMUSG00000000001.5\t', 'ENSMUSG00000000001'),
 ])
 def test_normalize_ensembl_gene_id(value, expected):
     assert normalize_ensembl_gene_id(value) == expected
 
 
 @pytest.mark.parametrize('value', [
-    '', ' ', 'TP53', 'ENSG123', 'ENSMUSG00000000001',
+    '', ' ', 'TP53', 'ENSG123', 'ENSMUSG123',
     'ENSG00000119707.bad', 'ENSG00000119707_PAR_X', 'ENSG00000119707;',
 ])
 def test_normalize_ensembl_gene_id_rejects_invalid_ids(value):

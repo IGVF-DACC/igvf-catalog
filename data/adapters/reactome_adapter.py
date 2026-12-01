@@ -3,7 +3,7 @@ from typing import Optional
 
 from adapters.archive_utils import get_file_accession
 from adapters.base import BaseAdapter
-from adapters.helpers import get_file_fileset_by_accession_in_arangodb
+from adapters.helpers import get_file_fileset_by_accession_in_arangodb, normalize_ensembl_gene_id
 from adapters.writer import Writer
 from adapters.gene_validator import GeneValidator
 
@@ -81,7 +81,10 @@ class Reactome(BaseAdapter):
                     data = line.strip().split('\t')
                     pathway_id = data[1]
                     if pathway_id.startswith('R-HSA') and data[0].startswith('ENSG'):
-                        ensg_id = data[0].split('.')[0]
+                        try:
+                            ensg_id = normalize_ensembl_gene_id(data[0])
+                        except ValueError:
+                            continue
                         is_valid_gene_id = self.gene_validator.validate(
                             ensg_id)
                         if not is_valid_gene_id:

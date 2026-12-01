@@ -4,7 +4,7 @@ from typing import Optional
 from adapters.archive_utils import get_file_accession
 from adapters.base import BaseAdapter
 from adapters.writer import Writer
-from adapters.helpers import get_file_fileset_by_accession_in_arangodb
+from adapters.helpers import get_file_fileset_by_accession_in_arangodb, normalize_ensembl_gene_id
 # Example genocde gtf input file:
 # ##description: evidence-based annotation of the human genome (GRCh38), version 43 (Ensembl 109)
 # ##provider: GENCODE
@@ -116,11 +116,9 @@ class GencodeStructure(BaseAdapter):
             info = self.parse_info_metadata(
                 split_line[GencodeStructure.INDEX['info']:])
             transcript_id_no_version = info['transcript_id'].split('.')[0]
-            gene_id_no_version = info['gene_id'].split('.')[0]
+            gene_id_no_version = normalize_ensembl_gene_id(info['gene_id'])
             if info['transcript_id'].endswith('_PAR_Y'):
                 transcript_id_no_version = transcript_id_no_version + '_PAR_Y'
-            if info['gene_id'].endswith('_PAR_Y'):
-                gene_id_no_version = gene_id_no_version + '_PAR_Y'
             key = '_'.join([transcript_id_no_version,
                             info['exon_id'].split('.')[0], gene_structure_type])
 

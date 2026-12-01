@@ -12,6 +12,7 @@ from adapters.helpers import (
     CHR_MAP,
     bulk_query_variant_keys_by_identifier,
     get_file_fileset_by_accession_in_arangodb,
+    normalize_ensembl_gene_id,
 )
 
 # Example row from variant_pathogenicity.tsv
@@ -143,7 +144,11 @@ class ClinGen(BaseAdapter):
                 unmatched += 1
                 continue
 
-            gene_id = row.get('Gene ID')
+            gene_id_raw = row.get('Gene ID')
+            try:
+                gene_id = normalize_ensembl_gene_id(gene_id_raw or '')
+            except ValueError:
+                continue
             is_valid_gene_id = self.gene_validator.validate(gene_id)
             if not is_valid_gene_id:
                 continue

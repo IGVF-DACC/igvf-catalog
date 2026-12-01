@@ -6,7 +6,7 @@ from typing import Optional
 
 from adapters.archive_utils import get_file_accession
 from adapters.base import BaseAdapter
-from adapters.helpers import build_regulatory_region_id, get_file_fileset_by_accession_in_arangodb
+from adapters.helpers import build_regulatory_region_id, get_file_fileset_by_accession_in_arangodb, normalize_ensembl_gene_id
 from adapters.writer import Writer
 from adapters.gene_validator import GeneValidator
 
@@ -131,6 +131,10 @@ class EncodeElementGeneLink(BaseAdapter):
 
                 if self.label == 'genomic_element_gene':
                     # genomic_element -> gene per file
+                    try:
+                        gene_id = normalize_ensembl_gene_id(gene_id)
+                    except ValueError:
+                        continue
                     is_valid_gene_id = self.gene_validator.validate(gene_id)
                     if not is_valid_gene_id:
                         continue
