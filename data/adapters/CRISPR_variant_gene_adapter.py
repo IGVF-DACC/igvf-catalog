@@ -268,11 +268,16 @@ class CRISPRVariantGene(BaseAdapter):
         for variant in spdi_to_row:
             if variant in loaded_variants:
                 for row in spdi_to_row[variant]:
+                    # row[7] was already validated (post-normalization) back in
+                    # _process_variant_effects_chunk - normalize again here so the
+                    # edge actually references the same gene ID that was validated,
+                    # not whatever version-suffixed/raw form the source file used.
+                    gene_id = normalize_ensembl_gene_id(row[7])
                     neg_log10_pvalue_adj = float(row[12])
                     edge_props = {
-                        '_key': f'{variant}_{row[7]}_{self.file_accession}',
+                        '_key': f'{variant}_{gene_id}_{self.file_accession}',
                         '_from': f'variants/{variant}',
-                        '_to': f'genes/{row[7]}',
+                        '_to': f'genes/{gene_id}',
                         'effect_size': float(row[9]),
                         'log2FC': float(row[10]),
                         'neg_log10_pvalue': float(row[11]),
