@@ -65,6 +65,7 @@ export const COLLECTION_ENDPOINTS: Readonly<Record<string, CollectionEndpoint>> 
   drugs: { type: 'node', endpoints: ['/drugs'] },
   files_filesets: { type: 'node', endpoints: ['/files-filesets'] },
   genes: { type: 'node', endpoints: ['/genes'] },
+  gene_programs: { type: 'node', endpoints: ['/gene-programs'] },
   genes_structure: { type: 'node', endpoints: ['/genes-structure'] },
   genomic_elements: { type: 'node', endpoints: ['/genomic-elements'] },
   mm_genes: { type: 'node', endpoints: ['/genes'] }, // organism=Mus musculus
@@ -91,17 +92,21 @@ export const COLLECTION_ENDPOINTS: Readonly<Record<string, CollectionEndpoint>> 
       '/coding-variants/phenotypes/score-summary'
     ]
   },
+  coding_variants_proteins_proteins: { type: 'edge', endpoints: [] }, // no dedicated endpoint exists yet
   complexes_proteins: { type: 'edge', endpoints: ['/complexes/proteins', '/proteins/complexes'] },
   complexes_terms: { type: 'edge', endpoints: [] }, // no dedicated endpoint exists yet
   diseases_genes: { type: 'edge', endpoints: ['/genes/diseases', '/diseases/genes'] },
   gene_products_terms: { type: 'edge', endpoints: ['/gene-products/go-terms', '/go-terms/gene-products'] },
   genes_biosamples: { type: 'edge', endpoints: [] }, // no dedicated endpoint exists yet
+  gene_programs_gene_programs: { type: 'edge', endpoints: ['/gene-programs/gene-programs'] },
+  genes_gene_programs: { type: 'edge', endpoints: ['/genes/gene-programs', '/gene-programs/genes'] },
   genes_genes: { type: 'edge', endpoints: ['/genes/genes'] },
   // human-mouse ortholog edges (MGI) - no dedicated endpoint exists yet, distinct from mm_genes_mm_genes below
   genes_mm_genes: { type: 'edge', endpoints: [] },
   genes_pathways: { type: 'edge', endpoints: ['/genes/pathways', '/pathways/genes'] },
   genes_transcripts: { type: 'edge', endpoints: ['/genes/transcripts', '/transcripts/genes'] },
   genes_transcripts_genes: { type: 'edge', endpoints: ['/genes/transcripts/genes'] },
+  genes_transcripts_genomic_elements: { type: 'edge', endpoints: ['/genes/transcripts/genomic-elements'] },
   genomic_elements_biosamples: { type: 'edge', endpoints: ['/genomic-elements/biosamples', '/biosamples/genomic-elements'] },
   genomic_elements_genes: {
     type: 'edge',
@@ -113,11 +118,14 @@ export const COLLECTION_ENDPOINTS: Readonly<Record<string, CollectionEndpoint>> 
       '/variants/genomic-elements/genes'
     ]
   },
+  genomic_elements_genomic_elements: { type: 'edge', endpoints: ['/genomic-elements/genomic-elements'] },
   genomic_elements_mm_genomic_elements: { type: 'edge', endpoints: [] }, // no dedicated endpoint exists yet
   genomic_elements_phenotypes: { type: 'edge', endpoints: ['/genomic-elements/phenotypes', '/phenotypes/genomic-elements'] },
   mm_genes_mm_genes: { type: 'edge', endpoints: ['/genes/genes'] }, // organism=Mus musculus
+  mm_genomic_elements_biosamples: { type: 'edge', endpoints: ['/genomic-elements/biosamples', '/biosamples/genomic-elements'] }, // organism=Mus musculus
   mm_genomic_elements_mm_genes: { type: 'edge', endpoints: ['/genomic-elements/genes', '/genes/genomic-elements', '/gene-regulatory-network'] }, // organism=Mus musculus
   mm_transcripts_mm_genes_structure: { type: 'edge', endpoints: [] }, // no dedicated endpoint exists yet
+  mm_variants_biosamples: { type: 'edge', endpoints: ['/variants/biosamples', '/biosamples/variants'] }, // organism=Mus musculus
   motifs_proteins: { type: 'edge', endpoints: ['/motifs/proteins', '/proteins/motifs'] },
   ontology_terms_ontology_terms: {
     type: 'edge',
