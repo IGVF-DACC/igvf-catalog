@@ -3,11 +3,13 @@ import { validateCollectionEndpoints, COLLECTION_ENDPOINTS } from '../../../coll
 
 async function callCollectionEndpoints (input: { collection?: string, type?: 'node' | 'edge' }): Promise<any> {
   return await collectionEndpointsRouters.collectionEndpoints({
-    input,
+    input: {},
     ctx: {},
     type: 'query',
     path: '',
-    rawInput: input
+    getRawInput: async () => input,
+    signal: undefined,
+    batchIndex: 0
   })
 }
 
