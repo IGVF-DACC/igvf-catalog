@@ -14,10 +14,9 @@ NC_000011.10:61477:G:A	chr11	61478	G	A	ENCSR000ELW	-0.0308	0.0282	0.053	false
 Example metadata row (experiment_id, genome, assay, term_id, summary, ...):
 ENCSR000ELW	hg38	OBI:0001853 (DNase-seq)	EFO:0001086	Homo sapiens A549	...
 
-This adapter is the sole emitter of the ±500bp genomic_element window nodes for the
-mutually-significant variant set (see variant_window_region in the shared module) -
-CherimoyaAdapter only ever emits edges referencing those same nodes, so the two
-methods never emit conflicting copies of the same node.
+Like CherimoyaAdapter, this adapter supports label=genomic_element to autogenerate the
+±500bp window nodes for the mutually-significant variant set - see the shared module's
+docstring for why either method's node-creation pass can run first safely.
 """
 import csv
 import json
@@ -34,13 +33,13 @@ from adapters.helpers import (
 from adapters.writer import Writer
 from adapters.accessibility_variant_effect_shared import (
     VARSCORE_COLUMNS,
+    build_genomic_element_doc,
     collect_significant_pairs,
     is_varscore_significant,
     load_experiment_metadata,
     open_text_file,
     parse_bool,
     variant_window_region,
-    ELEMENT_TYPE,
 )
 
 
@@ -201,7 +200,7 @@ class VarScore(BaseAdapter):
         if skipped_missing_element:
             self.logger.warning(
                 f'Skipped {skipped_missing_element} row(s) - genomic_element window not found in '
-                'genomic_elements collection; run and load VarScore label=genomic_element first')
+                'genomic_elements collection; run and load either method\'s label=genomic_element first')
         if skipped_unparseable_region:
             self.logger.warning(
                 f'Skipped {skipped_unparseable_region} variant(s) - unable to derive a window region')
@@ -230,22 +229,12 @@ class VarScore(BaseAdapter):
         loaded_elements = bulk_check_genomic_elements_in_arangodb(
             list(regions_by_key.keys()))
 
-        for region_key, (_region_key, chrom, start, end) in regions_by_key.items():
+        for region_key, region in regions_by_key.items():
             self.seen_elements.add(region_key)
             if region_key in loaded_elements:
                 continue
-            props = {
-                '_key': region_key,
-                'name': region_key,
-                'chr': chrom,
-                'start': start,
-                'end': end,
-                'type': ELEMENT_TYPE,
-                'method': self.method,
-                'source': VarScore.SOURCE,
-                'source_url': self.source_url,
-                'files_filesets': f'files_filesets/{self.file_accession}',
-            }
+            props = build_genomic_element_doc(
+                region, self.method, VarScore.SOURCE, self.source_url, self.file_accession)
             if self.validate:
                 self.validate_doc(props)
             self.writer.write(json.dumps(props) + '\n')

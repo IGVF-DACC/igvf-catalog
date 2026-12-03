@@ -49,8 +49,42 @@ def make_adapter(label, writer, validate=True):
     )
 
 
-def test_cherimoya_has_no_genomic_element_label():
-    assert 'genomic_element' not in Cherimoya.ALLOWED_LABELS
+def test_genomic_element_nodes_only_for_the_intersected_and_not_yet_loaded_variants(
+        mock_file_fileset):
+    with patch('adapters.cherimoya_adapter.bulk_check_genomic_elements_in_arangodb',
+               return_value=set()) as mock_check:
+        writer = SpyWriter()
+        make_adapter('genomic_element', writer).process_file()
+        docs = [json.loads(doc) for doc in writer.contents]
+
+    assert {doc['_key'] for doc in docs} == {
+        'variant_window_chr11_60977_61978_GRCh38',
+        'variant_window_chr11_89500_90501_GRCh38',
+    }
+    mock_check.assert_called_once()
+    assert set(mock_check.call_args[0][0]) == {
+        'variant_window_chr11_60977_61978_GRCh38',
+        'variant_window_chr11_89500_90501_GRCh38',
+    }
+    v1_node = next(d for d in docs if d['_key'] ==
+                   'variant_window_chr11_60977_61978_GRCh38')
+    assert v1_node['chr'] == 'chr11'
+    assert v1_node['start'] == 60977
+    assert v1_node['end'] == 61978
+    assert v1_node['type'] == 'accessible dna elements'
+    assert v1_node['method'] == 'Cherimoya'
+    assert v1_node['files_filesets'] == 'files_filesets/IGVFFI7556KRZO'
+
+
+def test_genomic_element_nodes_already_loaded_are_not_re_emitted(mock_file_fileset):
+    with patch('adapters.cherimoya_adapter.bulk_check_genomic_elements_in_arangodb',
+               return_value={'variant_window_chr11_60977_61978_GRCh38'}):
+        writer = SpyWriter()
+        make_adapter('genomic_element', writer).process_file()
+        docs = [json.loads(doc) for doc in writer.contents]
+
+    assert {doc['_key'] for doc in docs} == {
+        'variant_window_chr11_89500_90501_GRCh38'}
 
 
 def test_edges_only_for_the_mutually_significant_pairs_and_point_at_varscores_window(

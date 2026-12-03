@@ -12,10 +12,9 @@ Example row (variant_id, chr, pos, ref, alt, experiment_id, logfc,
 reference_pred_log_counts, in_peak):
 NC_000021.9:5025531:G:C	chr21	5025532	G	C	ENCSR000ELW	-0.0008	4.6508	false
 
-This adapter never emits genomic_element nodes - see VarScoreAdapter's module
-docstring. It only emits edges, pointing at the ±500bp window node VarScore's run
-creates for the same variant (variant_window_region is a pure function of the
-variant's SPDI, so both methods compute the same key independently).
+Like VarScoreAdapter, this adapter supports label=genomic_element to autogenerate the
+±500bp window nodes for the mutually-significant variant set - see the shared module's
+docstring for why either method's node-creation pass can run first safely.
 """
 import csv
 import json
@@ -32,6 +31,7 @@ from adapters.helpers import (
 from adapters.writer import Writer
 from adapters.accessibility_variant_effect_shared import (
     CHERIMOYA_COLUMNS,
+    build_genomic_element_doc,
     collect_significant_pairs,
     is_cherimoya_significant,
     load_experiment_metadata,
@@ -42,7 +42,7 @@ from adapters.accessibility_variant_effect_shared import (
 
 
 class Cherimoya(BaseAdapter):
-    ALLOWED_LABELS = ['variant_genomic_element', 'variants']
+    ALLOWED_LABELS = ['genomic_element', 'variant_genomic_element', 'variants']
     CHUNK_SIZE = 6500
     SOURCE = 'IGVF'
     LABEL = 'predicted variant effect on chromatin accessibility'
@@ -65,10 +65,14 @@ class Cherimoya(BaseAdapter):
         super().__init__(filepath, label, writer, validate)
 
     def _get_schema_type(self):
-        return 'nodes' if self.label == 'variants' else 'edges'
+        return 'nodes' if self.label in ('variants', 'genomic_element') else 'edges'
 
     def _get_collection_name(self):
-        return 'variants' if self.label == 'variants' else 'variants_genomic_elements'
+        if self.label == 'variants':
+            return 'variants'
+        if self.label == 'genomic_element':
+            return 'genomic_elements'
+        return 'variants_genomic_elements'
 
     def parse(self):
         if self.metadata_filepath is None:
@@ -111,6 +115,7 @@ class Cherimoya(BaseAdapter):
             f'{self.file_accession}: {len(other_significant_pairs)} VarScore-significant '
             'pairs indexed; scanning Cherimoya file for the intersection.')
 
+        self.seen_elements = set()
         total_rows = 0
         own_significant_rows = 0
         intersected_rows = 0
@@ -144,6 +149,10 @@ class Cherimoya(BaseAdapter):
             f'({100 * intersected_rows / total_rows:.4f}%).')
 
     def process_chunk(self, chunk):
+        if self.label == 'genomic_element':
+            self.write_genomic_elements(chunk)
+            return
+
         rows_by_variant_id = [(row[0], row) for row in chunk]
         loaded_variants = bulk_check_variants_in_arangodb(
             list({variant_id for variant_id, _ in rows_by_variant_id}),
@@ -188,10 +197,43 @@ class Cherimoya(BaseAdapter):
         if skipped_missing_element:
             self.logger.warning(
                 f'Skipped {skipped_missing_element} row(s) - genomic_element window not found in '
-                'genomic_elements collection; run and load VarScore label=genomic_element first')
+                'genomic_elements collection; run and load either method\'s label=genomic_element first')
         if skipped_unparseable_region:
             self.logger.warning(
                 f'Skipped {skipped_unparseable_region} variant(s) - unable to derive a window region')
+
+    def write_genomic_elements(self, chunk):
+        """Autogenerate window nodes not already in ArangoDB - mirrors
+        VarScoreAdapter's write_genomic_elements (see accessibility_variant_effect_shared
+        for why either method's pass can run first safely).
+        """
+        regions_by_key = {}
+        for row in chunk:
+            variant_id = row[0]
+            region = variant_window_region(variant_id)
+            if region is None:
+                self.logger.warning(
+                    f'Skipping row - unable to derive a window region for {variant_id}')
+                continue
+            region_key = region[0]
+            if region_key in self.seen_elements or region_key in regions_by_key:
+                continue
+            regions_by_key[region_key] = region
+        if not regions_by_key:
+            return
+
+        loaded_elements = bulk_check_genomic_elements_in_arangodb(
+            list(regions_by_key.keys()))
+
+        for region_key, region in regions_by_key.items():
+            self.seen_elements.add(region_key)
+            if region_key in loaded_elements:
+                continue
+            props = build_genomic_element_doc(
+                region, self.method, Cherimoya.SOURCE, self.source_url, self.file_accession)
+            if self.validate:
+                self.validate_doc(props)
+            self.writer.write(json.dumps(props) + '\n')
 
     def write_edge(self, variant_id, row, region_key):
         _chr, _pos, _ref, _alt, experiment_id, logfc, reference_pred_log_counts, in_peak = row[
