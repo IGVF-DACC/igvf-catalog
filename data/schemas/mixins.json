@@ -117,10 +117,10 @@
     "description": "PubMed identifiers for publications supporting this record.",
     "items": {
       "type": "string",
-      "pattern": "^(?:unassigned)?[0-9]+$"
+      "pattern": "^PMID:(?:unassigned)?[0-9]+$"
     },
     "example": [
-      "23836931"
+      "PMID:23836931"
     ]
   }
 }
