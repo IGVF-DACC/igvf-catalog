@@ -31,6 +31,13 @@ def mock_bulk_check_variants():
         yield mock
 
 
+@pytest.fixture
+def mock_bulk_check_genomic_elements():
+    with patch('adapters.cherimoya_adapter.bulk_check_genomic_elements_in_arangodb') as mock:
+        mock.side_effect = lambda keys: set(keys)
+        yield mock
+
+
 def make_adapter(label, writer, validate=True):
     return Cherimoya(
         filepath=CHERIMOYA_FIXTURE,
@@ -47,7 +54,7 @@ def test_cherimoya_has_no_genomic_element_label():
 
 
 def test_edges_only_for_the_mutually_significant_pairs_and_point_at_varscores_window(
-        mock_file_fileset, mock_bulk_check_variants):
+        mock_file_fileset, mock_bulk_check_variants, mock_bulk_check_genomic_elements):
     writer = SpyWriter()
     make_adapter('variant_genomic_element', writer).process_file()
     docs = [json.loads(doc) for doc in writer.contents]
@@ -73,8 +80,15 @@ def test_edges_only_for_the_mutually_significant_pairs_and_point_at_varscores_wi
     assert v4_edge['in_peak'] is False
 
 
-def test_edges_skip_variants_missing_from_arangodb(mock_file_fileset):
+def test_edges_skip_variants_missing_from_arangodb(mock_file_fileset, mock_bulk_check_genomic_elements):
     with patch('adapters.cherimoya_adapter.bulk_check_variants_in_arangodb', return_value=set()):
+        writer = SpyWriter()
+        make_adapter('variant_genomic_element', writer).process_file()
+        assert writer.contents == []
+
+
+def test_edges_skip_genomic_elements_missing_from_arangodb(mock_file_fileset, mock_bulk_check_variants):
+    with patch('adapters.cherimoya_adapter.bulk_check_genomic_elements_in_arangodb', return_value=set()):
         writer = SpyWriter()
         make_adapter('variant_genomic_element', writer).process_file()
         assert writer.contents == []

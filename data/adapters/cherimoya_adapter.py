@@ -24,6 +24,7 @@ from typing import Optional
 from adapters.archive_utils import get_file_accession
 from adapters.base import BaseAdapter
 from adapters.helpers import (
+    bulk_check_genomic_elements_in_arangodb,
     bulk_check_variants_in_arangodb,
     get_file_fileset_by_accession_in_arangodb,
     load_variant,
@@ -153,25 +154,48 @@ class Cherimoya(BaseAdapter):
             self.write_missing_variants(rows_by_variant_id, loaded_variants)
             return
 
-        skipped_missing = 0
+        region_key_by_variant = {}
+        skipped_unparseable_region = 0
+        checked_variants = set()
+        for variant_id, _row in rows_by_variant_id:
+            if variant_id in checked_variants:
+                continue
+            checked_variants.add(variant_id)
+            region = variant_window_region(variant_id)
+            if region is None:
+                skipped_unparseable_region += 1
+                continue
+            region_key_by_variant[variant_id] = region[0]
+        loaded_elements = bulk_check_genomic_elements_in_arangodb(
+            list(set(region_key_by_variant.values())))
+
+        skipped_missing_variant = 0
+        skipped_missing_element = 0
         for variant_id, row in rows_by_variant_id:
             if variant_id not in loaded_variants:
-                skipped_missing += 1
+                skipped_missing_variant += 1
                 continue
-            self.write_edge(variant_id, row)
-        if skipped_missing:
+            region_key = region_key_by_variant.get(variant_id)
+            if region_key is None:
+                continue
+            if region_key not in loaded_elements:
+                skipped_missing_element += 1
+                continue
+            self.write_edge(variant_id, row, region_key)
+        if skipped_missing_variant:
             self.logger.warning(
-                f'Skipped {skipped_missing} row(s) - variant not found in variants collection')
+                f'Skipped {skipped_missing_variant} row(s) - variant not found in variants collection')
+        if skipped_missing_element:
+            self.logger.warning(
+                f'Skipped {skipped_missing_element} row(s) - genomic_element window not found in '
+                'genomic_elements collection; run and load VarScore label=genomic_element first')
+        if skipped_unparseable_region:
+            self.logger.warning(
+                f'Skipped {skipped_unparseable_region} variant(s) - unable to derive a window region')
 
-    def write_edge(self, variant_id, row):
+    def write_edge(self, variant_id, row, region_key):
         _chr, _pos, _ref, _alt, experiment_id, logfc, reference_pred_log_counts, in_peak = row[
             1:]
-        region = variant_window_region(variant_id)
-        if region is None:
-            self.logger.warning(
-                f'Skipping edge - unable to derive a window region for {variant_id}')
-            return
-        region_key = region[0]
         experiment = self.experiment_metadata.get(experiment_id)
         if experiment is None:
             self.logger.warning(

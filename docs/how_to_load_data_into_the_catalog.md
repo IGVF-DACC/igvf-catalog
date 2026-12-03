@@ -5,7 +5,7 @@ The current architecture of the IGVF Catalog contains two databases: ArangoDB (a
 Each database is optimized for specific operations that implement use cases of the IGVF Catalog. Both databases are loaded with the same data provided by a list of datasets.
 
 Each dataset is listed in the Data Sources file at `igvf-catalog/data/data_sources.yaml`.
-(additional data from SEMVAR and ENCODE E2G predictions is listed in `igvf-catalog/data/data_sources_SEMpl.yaml` and `igvf-catalog/data/data_sources_e2g_dnaseonly.yaml` because the list of files is too long to include in `igvf-catalog/data/data_sources.yaml`)
+(additional data from SEMVAR and ENCODE E2G predictions is listed in `igvf-catalog/data/data_sources_SEMpl.yaml` and `igvf-catalog/data/data_sources_e2g_dnaseonly.yaml`, and VarScore/Cherimoya variant-effect-on-accessibility predictions are listed in `igvf-catalog/data/data_sources_varscore_cherimoya.yaml`, because the list of files is too long to include in `igvf-catalog/data/data_sources.yaml`)
 
 The Data Sources file lists all datafile links needed to load a dataset into the Catalog. It also describes how to parse each input file. For example:
 

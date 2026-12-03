@@ -494,6 +494,21 @@ def bulk_check_variants_in_arangodb(identifiers, check_by='spdi', excluded_files
         return set(cursor)
 
 
+def bulk_check_genomic_elements_in_arangodb(keys):
+    '''
+        Return the subset of `keys` that already exist as genomic_elements nodes.
+        Mirrors bulk_check_variants_in_arangodb; used by adapters (e.g. VarScore/
+        Cherimoya) that create variants_genomic_elements edges pointing at
+        genomic_element nodes loaded by a separate, earlier pass, to skip edges
+        whose target node isn't loaded yet rather than writing a dangling edge.
+    '''
+    db = ArangoDB().get_igvf_connection()
+    bind_vars = {'ids': keys}
+    query = 'FOR v IN genomic_elements FILTER v._key IN @ids RETURN v._key'
+    cursor = db.aql.execute(query, bind_vars=bind_vars)
+    return set(cursor)
+
+
 def _hgvs_with_space_after_colon(hgvs):
     """Insert a space after the accession colon if missing.
 

@@ -33,6 +33,13 @@ def mock_bulk_check_variants():
         yield mock
 
 
+@pytest.fixture
+def mock_bulk_check_genomic_elements():
+    with patch('adapters.varscore_adapter.bulk_check_genomic_elements_in_arangodb') as mock:
+        mock.side_effect = lambda keys: set(keys)
+        yield mock
+
+
 def make_adapter(label, writer, validate=True):
     return VarScore(
         filepath=VARSCORE_FIXTURE,
@@ -44,12 +51,20 @@ def make_adapter(label, writer, validate=True):
     )
 
 
-def test_genomic_element_nodes_only_for_the_intersected_variants(mock_file_fileset):
-    writer = SpyWriter()
-    make_adapter('genomic_element', writer).process_file()
-    docs = [json.loads(doc) for doc in writer.contents]
+def test_genomic_element_nodes_only_for_the_intersected_and_not_yet_loaded_variants(
+        mock_file_fileset):
+    with patch('adapters.varscore_adapter.bulk_check_genomic_elements_in_arangodb',
+               return_value=set()) as mock_check:
+        writer = SpyWriter()
+        make_adapter('genomic_element', writer).process_file()
+        docs = [json.loads(doc) for doc in writer.contents]
 
     assert {doc['_key'] for doc in docs} == {
+        'variant_window_chr11_60977_61978_GRCh38',
+        'variant_window_chr11_89500_90501_GRCh38',
+    }
+    mock_check.assert_called_once()
+    assert set(mock_check.call_args[0][0]) == {
         'variant_window_chr11_60977_61978_GRCh38',
         'variant_window_chr11_89500_90501_GRCh38',
     }
@@ -63,7 +78,19 @@ def test_genomic_element_nodes_only_for_the_intersected_variants(mock_file_files
     assert v1_node['files_filesets'] == 'files_filesets/IGVFFI0144PPVX'
 
 
-def test_edges_only_for_the_mutually_significant_pairs(mock_file_fileset, mock_bulk_check_variants):
+def test_genomic_element_nodes_already_loaded_are_not_re_emitted(mock_file_fileset):
+    with patch('adapters.varscore_adapter.bulk_check_genomic_elements_in_arangodb',
+               return_value={'variant_window_chr11_60977_61978_GRCh38'}):
+        writer = SpyWriter()
+        make_adapter('genomic_element', writer).process_file()
+        docs = [json.loads(doc) for doc in writer.contents]
+
+    assert {doc['_key'] for doc in docs} == {
+        'variant_window_chr11_89500_90501_GRCh38'}
+
+
+def test_edges_only_for_the_mutually_significant_pairs(
+        mock_file_fileset, mock_bulk_check_variants, mock_bulk_check_genomic_elements):
     writer = SpyWriter()
     make_adapter('variant_genomic_element', writer).process_file()
     docs = [json.loads(doc) for doc in writer.contents]
@@ -88,8 +115,15 @@ def test_edges_only_for_the_mutually_significant_pairs(mock_file_fileset, mock_b
     assert v4_edge['biosample_term'] == 'ontology_terms/CLO_0034837'
 
 
-def test_edges_skip_variants_missing_from_arangodb(mock_file_fileset):
+def test_edges_skip_variants_missing_from_arangodb(mock_file_fileset, mock_bulk_check_genomic_elements):
     with patch('adapters.varscore_adapter.bulk_check_variants_in_arangodb', return_value=set()):
+        writer = SpyWriter()
+        make_adapter('variant_genomic_element', writer).process_file()
+        assert writer.contents == []
+
+
+def test_edges_skip_genomic_elements_missing_from_arangodb(mock_file_fileset, mock_bulk_check_variants):
+    with patch('adapters.varscore_adapter.bulk_check_genomic_elements_in_arangodb', return_value=set()):
         writer = SpyWriter()
         make_adapter('variant_genomic_element', writer).process_file()
         assert writer.contents == []
