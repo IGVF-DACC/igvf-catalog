@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/edges/variants_genomic_elements.VarScore.json",
+  "allOf": [
+    {
+      "$ref": "edges.base.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "_key": {
+          "description": "Variant SPDI, genomic element window key, ENCODE experiment id and source file accession joined by underscores."
+        },
+        "_from": {
+          "example": "variants/NC_000011.10:61477:G:A",
+          "pattern": "^variants/",
+          "collections": [
+            "variants"
+          ]
+        },
+        "_to": {
+          "example": "genomic_elements/variant_window_chr11_60977_61978_GRCh38",
+          "pattern": "^genomic_elements/",
+          "collections": [
+            "genomic_elements"
+          ]
+        },
+        "label": {
+          "enum": [
+            "predicted variant effect on chromatin accessibility"
+          ]
+        },
+        "class": {
+          "enum": [
+            "prediction"
+          ]
+        },
+        "source": {
+          "enum": [
+            "IGVF"
+          ]
+        },
+        "source_url": {
+          "example": "https://data.igvf.org/tabular-files/IGVFFI0144PPVX",
+          "pattern": "^https://data.igvf.org/tabular-files/"
+        },
+        "biological_context": {
+          "$ref": "../mixins.json#/biological_context",
+          "example": "Homo sapiens A549"
+        },
+        "biosample_term": {
+          "$ref": "../mixins.json#/biosample_term",
+          "example": "ontology_terms/EFO_0001086"
+        },
+        "name": {
+          "enum": [
+            "modulates accessibility of"
+          ]
+        },
+        "inverse_name": {
+          "enum": [
+            "accessibility modulated by"
+          ]
+        },
+        "logfc": {
+          "title": "Log Fold Change",
+          "type": "number",
+          "description": "ChromBPNet-predicted log fold change in predicted accessibility, alternate relative to reference (natural log units).",
+          "example": -0.0308
+        },
+        "jsd": {
+          "title": "Jensen-Shannon Divergence",
+          "type": "number",
+          "description": "Jensen-Shannon divergence between the reference and alternate allele's predicted base-pair-level accessibility profile.",
+          "example": 0.0282
+        },
+        "active_allele_quantile": {
+          "title": "Active Allele Quantile",
+          "type": "number",
+          "description": "Quantile of the more-active allele's predicted accessibility relative to all variants scored for this experiment, used as a measure of relative activity within the cell type.",
+          "example": 0.053
+        },
+        "in_peak": {
+          "title": "In Peak",
+          "type": "boolean",
+          "description": "Whether the variant lies within a called accessibility peak for this experiment.",
+          "example": false
+        },
+        "files_filesets": {
+          "$ref": "../mixins.json#/files_filesets"
+        }
+      },
+      "required": [
+        "files_filesets",
+        "biological_context",
+        "biosample_term",
+        "logfc",
+        "active_allele_quantile",
+        "in_peak"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "db_collection_name": "variants_genomic_elements"
+}

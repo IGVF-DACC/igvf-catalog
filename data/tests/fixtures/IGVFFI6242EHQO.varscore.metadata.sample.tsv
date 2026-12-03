@@ -1,0 +1,3 @@
+experiment_id	genome	assay	term_id	summary	cell_slims	organ_slims	system_slims	sex	life_stages	model_id	model_url
+ENCSR000ELW	hg38	OBI:0001853 (DNase-seq)	EFO:0001086	Homo sapiens A549	CL:0001064 (cancer cell)	UBERON:0002048 (lung)	UBERON:0001004 (respiratory system)	male	HSAPDV:0000258 (adult stage)	ENCSR422EZD	https://www.encodeproject.org//annotations/ENCSR422EZD
+ENCSR000ELX	hg38	OBI:0001853 (DNase-seq)	CLO:0034837	Homo sapiens AG04449	CL:0000057 (fibroblast)	UBERON:0002384 (connective tissue)	UBERON:0002416 (integumental system)	male	HSAPDV:0000002 (embryonic stage)	ENCSR550YQU	https://www.encodeproject.org//annotations/ENCSR550YQU
