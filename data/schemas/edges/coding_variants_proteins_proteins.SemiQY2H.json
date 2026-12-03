@@ -103,7 +103,8 @@
     }
   ],
   "accessible_via": {
-    "return": "_from, _to, consensus_score, wt_consensus_score, log2FC, molecular_function, source, name, inverse_name, method, label, class, source_url, files_filesets"
+    "return": "_from, _to, consensus_score, wt_consensus_score, log2FC, molecular_function, source, name, inverse_name, method, label, class, source_url, files_filesets",
+    "filter_by_range": "consensus_score, wt_consensus_score, log2FC"
   },
   "db_collection_name": "coding_variants_proteins_proteins"
 }
