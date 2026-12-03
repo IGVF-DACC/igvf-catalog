@@ -68,7 +68,7 @@ parser.add_argument('--gene-reference-filepath', type=str,
                     help='PharmGKB genes TSV for symbol→Ensembl mapping (IGVFFI4821BJHQ). Required for variant_drug_gene.')
 parser.add_argument('--metadata-filepath', type=str,
                     help='VarScore/Cherimoya experiment_id→cell type metadata TSV. Required for VarScoreAdapter and CherimoyaAdapter.')
-parser.add_argument('--other-method-filepath', type=str,
+parser.add_argument('--comparing-method-filepath', type=str,
                     help='The other method\'s score file for the same chromosome (Cherimoya\'s for VarScoreAdapter, '
                          'VarScore\'s for CherimoyaAdapter), used to intersect mutual significance before loading.')
 parser.add_argument('--accessions', nargs='+', type=str,

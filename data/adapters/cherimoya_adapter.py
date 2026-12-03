@@ -53,14 +53,14 @@ class Cherimoya(BaseAdapter):
         label,
         writer: Optional[Writer] = None,
         metadata_filepath=None,
-        other_method_filepath=None,
+        comparing_method_filepath=None,
         validate=False,
         **kwargs,
     ):
         self.file_accession = get_file_accession(filepath)
         self.source_url = f'https://data.igvf.org/tabular-files/{self.file_accession}'
         self.metadata_filepath = metadata_filepath
-        self.other_method_filepath = other_method_filepath
+        self.comparing_method_filepath = comparing_method_filepath
         self.written_variant_keys = set()
         super().__init__(filepath, label, writer, validate)
 
@@ -74,9 +74,9 @@ class Cherimoya(BaseAdapter):
         if self.metadata_filepath is None:
             raise ValueError(
                 'metadata_filepath is required (the Cherimoya experiment metadata TSV).')
-        if self.other_method_filepath is None:
+        if self.comparing_method_filepath is None:
             raise ValueError(
-                'other_method_filepath is required (VarScore\'s score file for the '
+                'comparing_method_filepath is required (VarScore\'s score file for the '
                 'same chromosome) - Anshul wants only the mutually-significant '
                 'intersection of the two methods loaded.')
 
@@ -100,12 +100,12 @@ class Cherimoya(BaseAdapter):
 
         self.logger.info(
             f'{self.file_accession}: indexing VarScore significance from '
-            f'{self.other_method_filepath}...')
+            f'{self.comparing_method_filepath}...')
         other_significant_pairs, other_kind = collect_significant_pairs(
-            self.other_method_filepath)
+            self.comparing_method_filepath)
         if other_kind != 'varscore':
             raise ValueError(
-                f'{self.other_method_filepath}: expected a VarScore score file, '
+                f'{self.comparing_method_filepath}: expected a VarScore score file, '
                 f'detected {other_kind} column layout.')
         self.logger.info(
             f'{self.file_accession}: {len(other_significant_pairs)} VarScore-significant '

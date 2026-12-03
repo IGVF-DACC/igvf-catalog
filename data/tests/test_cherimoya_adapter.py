@@ -44,7 +44,7 @@ def make_adapter(label, writer, validate=True):
         label=label,
         writer=writer,
         metadata_filepath=METADATA_FIXTURE,
-        other_method_filepath=VARSCORE_FIXTURE,
+        comparing_method_filepath=VARSCORE_FIXTURE,
         validate=validate,
     )
 
@@ -94,11 +94,11 @@ def test_edges_skip_genomic_elements_missing_from_arangodb(mock_file_fileset, mo
         assert writer.contents == []
 
 
-def test_missing_other_method_filepath_raises(mock_file_fileset):
+def test_missing_comparing_method_filepath_raises(mock_file_fileset):
     writer = SpyWriter()
     adapter = Cherimoya(filepath=CHERIMOYA_FIXTURE, label='variant_genomic_element',
                         writer=writer, metadata_filepath=METADATA_FIXTURE, validate=True)
-    with pytest.raises(ValueError, match='other_method_filepath'):
+    with pytest.raises(ValueError, match='comparing_method_filepath'):
         adapter.process_file()
 
 
