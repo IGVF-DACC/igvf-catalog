@@ -68,7 +68,7 @@
             "null"
           ],
           "description": "HGVS protein-level description of the variant. Null when the variant is a splice-site SNP (2 bp at either end of an intron), for which dbNSFP has no protein-level HGVS.",
-          "example": "p.Met1?"
+          "example": "p.Met1Leu"
         },
         "hgvsc": {
           "title": "HGVS cDNA Frame",

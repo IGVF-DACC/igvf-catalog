@@ -1235,7 +1235,6 @@ ESM1vCodingVariantsScores.coding_variants_phenotypes:
   command: python3 data_parser.py --adapter ESM1vCodingVariantsScores  --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_ESM_{datafile}.jsonl --label coding_variants_phenotypes
   datafiles:
     - s3://igvf-catalog-parsed-collections/coding_variants_enumerated_mappings/ESM_1v_IGVFFI8105TNNO_mappings.tsv.gz # derived from https://api.data.igvf.org/tabular-files/IGVFFI8105TNNO/@@download/IGVFFI8105TNNO.tsv.gz
-  # only load rows with score < log(0.5)
 
 # ATTENTION: --filepath must be the enumerated mapping file from
 # s3://igvf-catalog-parsed-collections/coding_variants_enumerated_mappings/

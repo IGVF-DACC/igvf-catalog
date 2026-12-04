@@ -222,15 +222,16 @@ def main():
                 try:
                     coding_variants = enumerate_coding_variant(
                         hgvsp, gene, transcript_id, strand, chrom, chrom_refseq, exons_coordinates, seq_reader)
+                    if not coding_variants:
+                        continue
                     variant_ids = coding_variants['spdi_ids']
                     coding_variant_ids = coding_variants['mutation_ids']
-                    # Met1 case -> revise _key to match with dbNSFP
+                    # Met1 case -> revise _key to match with dbNSFP, hgvsp keeps the actual aa change (e.g. p.Met1Thr)
                     if coding_variants['ref_aa'] == 'M' and coding_variants['aa_pos'] == '1':
                         print(coding_variant_ids)
                         pattern = re.compile(r'p\.Met1[A-Za-z]{3}')
                         coding_variant_ids = [pattern.sub(
                             'p.Met1!', _id) for _id in coding_variants['mutation_ids']]
-                        hgvsp = 'p.Met1?'
 
                     # variants_coding_variants
                     for coding_variant_id, variant_id in zip(coding_variant_ids, variant_ids):
