@@ -282,6 +282,8 @@ def enumerate_coding_variant(hgvsp, gene, transcript_id, strand, chrom, chrom_re
                             str(ref_pos) + ':' + g_ref + ':' + g_alt)
     # every alt codon is a delins spanning a junction
     if not mapped_alt_codons:
+        print(
+            f'skipped {transcript_id} {hgvsp_id}: every alt codon is a delins spanning an exon/intron junction')
         return
     coding_variants_enumerated_ids = {
         'aa_pos': aa_pos,
