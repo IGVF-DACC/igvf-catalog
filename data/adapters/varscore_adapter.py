@@ -54,14 +54,14 @@ class VarScore(BaseAdapter):
         filepath,
         label,
         writer: Optional[Writer] = None,
-        metadata_filepath=None,
+        reference_filepath=None,
         comparing_method_filepath=None,
         validate=False,
         **kwargs,
     ):
         self.file_accession = get_file_accession(filepath)
         self.source_url = f'https://data.igvf.org/tabular-files/{self.file_accession}'
-        self.metadata_filepath = metadata_filepath
+        self.reference_filepath = reference_filepath
         self.comparing_method_filepath = comparing_method_filepath
         self.written_variant_keys = set()
         super().__init__(filepath, label, writer, validate)
@@ -77,9 +77,9 @@ class VarScore(BaseAdapter):
         return 'variants_genomic_elements'
 
     def parse(self):
-        if self.metadata_filepath is None:
+        if self.reference_filepath is None:
             raise ValueError(
-                'metadata_filepath is required (the VarScore experiment metadata TSV).')
+                'reference_filepath is required (the VarScore experiment metadata TSV).')
         if self.comparing_method_filepath is None:
             raise ValueError(
                 'comparing_method_filepath is required (Cherimoya\'s score file for the '
@@ -102,7 +102,7 @@ class VarScore(BaseAdapter):
             self.writer.add_tag('portal_accessions', file_set_accession)
 
         self.experiment_metadata = load_experiment_metadata(
-            self.metadata_filepath)
+            self.reference_filepath)
 
         self.logger.info(
             f'{self.file_accession}: indexing Cherimoya significance from '
@@ -246,7 +246,7 @@ class VarScore(BaseAdapter):
         if experiment is None:
             self.logger.warning(
                 f'Skipping edge - unknown experiment_id {experiment_id!r} '
-                f'(not present in {self.metadata_filepath})')
+                f'(not present in {self.reference_filepath})')
             return
 
         _key = '_'.join(
