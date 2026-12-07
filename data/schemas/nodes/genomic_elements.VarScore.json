@@ -32,6 +32,12 @@
           "example": "https://data.igvf.org/tabular-files/IGVFFI0144PPVX",
           "title": "Source URL"
         },
+        "method": {
+          "$ref": "../mixins.json#/method",
+          "enum": [
+            "ChromBPNet"
+          ]
+        },
         "type": {
           "enum": [
             "accessible dna elements"

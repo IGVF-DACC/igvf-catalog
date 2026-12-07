@@ -828,7 +828,8 @@ class FileFileSet:
 
         preferred_assay_titles = set()
         assay_term_ids = set()
-        method = list(software)[0] if software else None
+        # sorted(), not list(), so method is deterministic when software has more than one entry
+        method = sorted(software)[0] if software else None
 
         if fileset_object_type == 'PredictionSet' and not (software):
             raise (ValueError(f'Prediction sets require software to be loaded.'))

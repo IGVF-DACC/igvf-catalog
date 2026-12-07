@@ -32,6 +32,12 @@
           "example": "https://data.igvf.org/tabular-files/IGVFFI7556KRZO",
           "title": "Source URL"
         },
+        "method": {
+          "$ref": "../mixins.json#/method",
+          "enum": [
+            "Cherimoya"
+          ]
+        },
         "type": {
           "enum": [
             "accessible dna elements"

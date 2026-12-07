@@ -35,6 +35,12 @@
             "prediction"
           ]
         },
+        "method": {
+          "$ref": "../mixins.json#/method",
+          "enum": [
+            "ChromBPNet"
+          ]
+        },
         "source": {
           "enum": [
             "IGVF"
