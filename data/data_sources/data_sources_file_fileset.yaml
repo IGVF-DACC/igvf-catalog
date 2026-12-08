@@ -1545,6 +1545,52 @@ igvf_file_accessions:
     - IGVFFI7451JDDG
     - IGVFFI8669GYHG
     - IGVFFI5870RJQU
+  VarScore:
+    - IGVFFI0144PPVX
+    - IGVFFI0553BHRT
+    - IGVFFI0571AIRR
+    - IGVFFI0661VMIG
+    - IGVFFI0745PQYS
+    - IGVFFI1443GQAM
+    - IGVFFI1652JHFA
+    - IGVFFI1919SYHQ
+    - IGVFFI2745AQAU
+    - IGVFFI3128JYHS
+    - IGVFFI3818RXGQ
+    - IGVFFI3922AHIU
+    - IGVFFI4346AIJZ
+    - IGVFFI4615RKEO
+    - IGVFFI5341GXVL
+    - IGVFFI5877OMKX
+    - IGVFFI6676CBJU
+    - IGVFFI7010LEUC
+    - IGVFFI8191LGRH
+    - IGVFFI9665ZCRX
+    - IGVFFI9772OUVT
+    - IGVFFI9979AFQQ
+  Cherimoya:
+    - IGVFFI0248QHHY
+    - IGVFFI0348HLFB
+    - IGVFFI0922JIKY
+    - IGVFFI1018IDTS
+    - IGVFFI2201DZND
+    - IGVFFI2556OSVQ
+    - IGVFFI2915JBBN
+    - IGVFFI3472RWLK
+    - IGVFFI3799IOLJ
+    - IGVFFI4143PJOZ
+    - IGVFFI5148ZAFU
+    - IGVFFI5798UNSG
+    - IGVFFI5951QBDE
+    - IGVFFI6321BWPI
+    - IGVFFI6531IGQJ
+    - IGVFFI7556KRZO
+    - IGVFFI7965XPSZ
+    - IGVFFI8728NQEE
+    - IGVFFI8981DRDA
+    - IGVFFI9053KQAF
+    - IGVFFI9167MLDU
+    - IGVFFI9545VYRJ
 # Example: python3 data_parser.py --adapter FileFileSet --output-bucket igvf-catalog-parsed-collections --accessions ENCFF053QGU --output-bucket-key files_filesets/encode_files_filesets.jsonl --label encode_file_fileset
 encode file to file_set:
   collection: file_fileset
