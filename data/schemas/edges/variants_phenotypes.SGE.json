@@ -9,7 +9,7 @@
       "type": "object",
       "properties": {
         "_key": {
-          "description": "Variant key, phenotype ontology term and source file accession joined by underscores."
+          "description": "Variant key, phenotype ontology term and source file accession joined by underscores. When the same variant was assayed in two overlapping SGE libraries, the target is appended as well."
         },
         "_from": {
           "pattern": "^variants/",
@@ -109,7 +109,7 @@
         "score": {
           "title": "Score",
           "type": "number",
-          "description": "SGE score: the change in variant frequency over time, as log2 fold change per day. Normalized so that the median synonymous variant scores 0, so lower scores mean reduced cell fitness."
+          "description": "SGE score: the variant's estimated log2 fold change in frequency per day."
         },
         "standard_error": {
           "title": "Standard Error",
@@ -141,8 +141,44 @@
             "string",
             "null"
           ],
-          "description": "HGVS protein-level description of the variant.",
+          "description": "HGVS p. representation of the variant, using the Ensembl protein ID of the MANE Select transcript.",
           "example": "ENSP00000261584.4:p.Pro1153Leu"
+        },
+        "hgvsc": {
+          "title": "HGVS Coding Sequence",
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "HGVS c. representation of the variant, using the Ensembl MANE Select transcript.",
+          "example": "ENST00000261584.9:c.3557C>T"
+        },
+        "hgvsg": {
+          "title": "HGVS Genomic",
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "HGVS g. representation of the variant on the GRCh38 chromosome.",
+          "example": "NC_000016.10:g.23603463G>A"
+        },
+        "CDS_position": {
+          "title": "CDS Position",
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Position of the variant within the coding sequence of the MANE Select transcript, from VEP annotations. A range (start-end) for multi-base variants.",
+          "example": "3557-3559"
+        },
+        "cDNA_position": {
+          "title": "cDNA Position",
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Position of the variant within the MANE Select transcript, from VEP annotations. A range (start-end) for multi-base variants.",
+          "example": "3710"
         },
         "functional_consequence": {
           "title": "Functional Consequence",
@@ -150,7 +186,7 @@
             "string",
             "null"
           ],
-          "description": "Functional consequence assigned to the variant from its z-score.",
+          "description": "Predicted functional consequence of introducing the variant.",
           "enum": [
             "functionally_normal",
             "functionally_abnormal",
@@ -163,13 +199,21 @@
             "functionally_abnormal": "The variant is classified as having abnormal function under the assay thresholds."
           }
         },
-        "functional_consequence_zscore": {
-          "title": "Functional Consequence Z-Score",
+        "gmm_density_abnormal": {
+          "title": "GMM Density Abnormal",
           "type": [
             "number",
             "null"
           ],
-          "description": "Z-score of the variant's score against the distribution of expected neutral variant scores. Thresholds on this value assign functional_consequence."
+          "description": "Density of the Gaussian mixture model component associated with functionally abnormal variants, for this variant."
+        },
+        "gmm_density_normal": {
+          "title": "GMM Density Normal",
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Density of the Gaussian mixture model component associated with functionally normal variants, for this variant."
         },
         "variant_qc_flag": {
           "title": "Variant QC Flag",
@@ -180,127 +224,23 @@
           "description": "Quality-control classification assigned to the variant by the assay.",
           "enum": [
             "PASS",
+            "WARN",
             "FAIL",
-            "LOWCOV",
             null
           ],
           "enum_descriptions": {
-            "PASS": "The variant passes the assay quality-control criteria.",
-            "FAIL": "The variant fails the assay quality-control criteria.",
-            "LOWCOV": "The variant has insufficient coverage for reliable assessment."
+            "PASS": "The variant passes all assay quality-control metrics.",
+            "WARN": "The variant is in the same codon as a required edit introduced as part of the SGE target design, or as a likely SNV in HAP1 cells.",
+            "FAIL": "The variant fails the assay quality-control metrics."
           }
         },
-        "snvlib_lib1": {
-          "title": "Plasmid Library 1 Variant Count",
+        "RNA_score": {
+          "title": "RNA Score",
           "type": [
             "number",
             "null"
           ],
-          "description": "Count of the variant in the plasmid library before transfection and selection, from amplicon sequencing of the targeted region."
-        },
-        "snvlib_lib2": {
-          "title": "Plasmid Library 2 Variant Count",
-          "type": [
-            "number",
-            "null"
-          ],
-          "description": "Count of the variant in the second plasmid library before transfection and selection. Null unless two targets overlap and the variant was assayed in both."
-        },
-        "D05_R1_lib1": {
-          "title": "Day 5 Replicate 1 Library 1 Count",
-          "type": [
-            "number",
-            "null"
-          ],
-          "description": "Count of the variant at day 5 in replicate 1."
-        },
-        "D05_R1_lib2": {
-          "title": "Day 5 Replicate 1 Library 2 Count",
-          "type": [
-            "number",
-            "null"
-          ],
-          "description": "Count of the variant at day 5 in replicate 1 of the second target. Null unless two targets overlap and the variant was assayed in both."
-        },
-        "D05_R2_lib1": {
-          "title": "Day 5 Replicate 2 Library 1 Count",
-          "type": [
-            "number",
-            "null"
-          ],
-          "description": "Count of the variant at day 5 in replicate 2."
-        },
-        "D05_R2_lib2": {
-          "title": "Day 5 Replicate 2 Library 2 Count",
-          "type": [
-            "number",
-            "null"
-          ],
-          "description": "Count of the variant at day 5 in replicate 2 of the second target. Null unless two targets overlap and the variant was assayed in both."
-        },
-        "D05_R3_lib1": {
-          "title": "Day 5 Replicate 3 Library 1 Count",
-          "type": [
-            "number",
-            "null"
-          ],
-          "description": "Count of the variant at day 5 in replicate 3. Null when only two replicates passed QC."
-        },
-        "D05_R3_lib2": {
-          "title": "Day 5 Replicate 3 Library 2 Count",
-          "type": [
-            "number",
-            "null"
-          ],
-          "description": "Count of the variant at day 5 in replicate 3 of the second target. Null unless two targets overlap and the variant was assayed in both. Also null when only two replicates passed QC."
-        },
-        "D13_R1_lib1": {
-          "title": "Day 13 Replicate 1 Library 1 Count",
-          "type": [
-            "number",
-            "null"
-          ],
-          "description": "Count of the variant at day 13 in replicate 1."
-        },
-        "D13_R1_lib2": {
-          "title": "Day 13 Replicate 1 Library 2 Count",
-          "type": [
-            "number",
-            "null"
-          ],
-          "description": "Count of the variant at day 13 in replicate 1 of the second target. Null unless two targets overlap and the variant was assayed in both."
-        },
-        "D13_R2_lib1": {
-          "title": "Day 13 Replicate 2 Library 1 Count",
-          "type": [
-            "number",
-            "null"
-          ],
-          "description": "Count of the variant at day 13 in replicate 2."
-        },
-        "D13_R2_lib2": {
-          "title": "Day 13 Replicate 2 Library 2 Count",
-          "type": [
-            "number",
-            "null"
-          ],
-          "description": "Count of the variant at day 13 in replicate 2 of the second target. Null unless two targets overlap and the variant was assayed in both."
-        },
-        "D13_R3_lib1": {
-          "title": "Day 13 Replicate 3 Library 1 Count",
-          "type": [
-            "number",
-            "null"
-          ],
-          "description": "Count of the variant at day 13 in replicate 3. Null when only two replicates passed QC."
-        },
-        "D13_R3_lib2": {
-          "title": "Day 13 Replicate 3 Library 2 Count",
-          "type": [
-            "number",
-            "null"
-          ],
-          "description": "Count of the variant at day 13 in replicate 3 of the second target. Null unless two targets overlap and the variant was assayed in both. Also null when only two replicates passed QC."
+          "description": "SGE-RNA score: the variant's estimated log2 fold change of DNA:RNA frequency. Null for variants or genes not assayed by SGE-RNA."
         },
         "files_filesets": {
           "$ref": "../mixins.json#/files_filesets"
@@ -321,29 +261,21 @@
         "amino_acid_change",
         "hgvsp",
         "functional_consequence",
-        "functional_consequence_zscore",
         "variant_qc_flag",
-        "snvlib_lib1",
-        "snvlib_lib2",
-        "D05_R1_lib1",
-        "D05_R1_lib2",
-        "D05_R2_lib1",
-        "D05_R2_lib2",
-        "D05_R3_lib1",
-        "D05_R3_lib2",
-        "D13_R1_lib1",
-        "D13_R1_lib2",
-        "D13_R2_lib1",
-        "D13_R2_lib2",
-        "D13_R3_lib1",
-        "D13_R3_lib2"
+        "hgvsc",
+        "hgvsg",
+        "CDS_position",
+        "cDNA_position",
+        "gmm_density_abnormal",
+        "gmm_density_normal",
+        "RNA_score"
       ],
       "additionalProperties": false
     }
   ],
   "accessible_via": {
-    "filter_by_range": "score, standard_error, functional_consequence_zscore",
-    "return": "name, class, label, method, source, source_url, files_filesets, biosample_term, biological_context, protein_id, exon, target, consequence, score, standard_error, 95_ci_upper, 95_ci_lower, amino_acid_change, hgvs_p, functional_consequence, functional_consequence_zscore, variant_qc_flag"
+    "filter_by_range": "score, standard_error, RNA_score",
+    "return": "name, class, label, method, source, source_url, files_filesets, biosample_term, biological_context, protein_id, exon, target, consequence, score, standard_error, 95_ci_upper, 95_ci_lower, amino_acid_change, hgvsp, hgvsc, hgvsg, CDS_position, cDNA_position, functional_consequence, gmm_density_abnormal, gmm_density_normal, variant_qc_flag, RNA_score"
   },
   "db_collection_name": "variants_phenotypes"
 }
