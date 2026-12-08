@@ -67,7 +67,7 @@ class VarScore(BaseAdapter):
         super().__init__(filepath, label, writer, validate)
 
     def _get_schema_type(self):
-        return 'nodes' if self.label == 'genomic_element' else 'edges'
+        return 'nodes' if self.label in ('variants', 'genomic_element') else 'edges'
 
     def _get_collection_name(self):
         if self.label == 'genomic_element':
