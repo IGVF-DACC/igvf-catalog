@@ -974,6 +974,15 @@ def get_file_fileset_by_accession_in_arangodb(accession):
     return files_filesets_collection.get(accession)
 
 
+def get_protein_name_by_protein_id_in_arangodb(protein_id):
+    # UniProt entry name (e.g. BRCA2_HUMAN) of the protein, keyed by ENSP id without version
+    db = ArangoDB().get_igvf_connection()
+    protein = db.collection('proteins').get(protein_id)
+    if protein and protein.get('uniprot_names'):
+        return protein['uniprot_names'][0]
+    return None
+
+
 # HGNC IDs missing from the genes collection at load time.
 HGNC_GENE_MAP_OVERRIDES = {
     'HGNC:32925': ['ENSG00000288330'],

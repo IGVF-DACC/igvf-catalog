@@ -3033,7 +3033,7 @@ SEMPred.variants:
     - https://api.data.igvf.org/reference-files/IGVFFI6923RISY/@@download/IGVFFI6923RISY.tsv.gz # SEMpl prediction file, one per TF
     - https://api.data.igvf.org/reference-files/IGVFFI4892QCRR/@@download/IGVFFI4892QCRR.tsv.gz # SEM provenance file (TF -> ensembl_id/ebi_complex_ac/uniprot_ac mapping)
 
-# Example: python3 data_parser.py --adapter SGE  --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI9974PZRX.tsv.gz --output-bucket-key variants/variants_SGE_IGVFFI9974PZRX.jsonl --label variants
+# Example: python3 data_parser.py --adapter SGE  --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI4965DIZV.tsv.gz --output-bucket-key variants/variants_SGE_IGVFFI4965DIZV.jsonl --label variants
 SGE.variants:
   collection: variants
   params:
@@ -3041,14 +3041,16 @@ SGE.variants:
   pypy3: false
   command: python3 data_parser.py --adapter SGE  --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --output-bucket-key variants/variants_SGE_{datafile}.jsonl --label variants
   datafiles:
-    - https://api.data.igvf.org/tabular-files/IGVFFI2810SLAX/@@download/IGVFFI2810SLAX.tsv.gz
-    - https://api.data.igvf.org/tabular-files/IGVFFI9974PZRX/@@download/IGVFFI9974PZRX.tsv.gz
-    - https://api.data.igvf.org/tabular-files/IGVFFI7008EHEH/@@download/IGVFFI7008EHEH.tsv.gz
-    - https://api.data.igvf.org/tabular-files/IGVFFI9138TFXQ/@@download/IGVFFI9138TFXQ.tsv.gz
-    - https://api.data.igvf.org/tabular-files/IGVFFI1361XVSO/@@download/IGVFFI1361XVSO.tsv.gz
-    - https://api.data.igvf.org/tabular-files/IGVFFI3125FMNW/@@download/IGVFFI3125FMNW.tsv.gz
+    - https://api.data.igvf.org/tabular-files/IGVFFI0128GDSO/@@download/IGVFFI0128GDSO.tsv.gz # BRCA2 SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI4965DIZV/@@download/IGVFFI4965DIZV.tsv.gz # PALB2 SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI4243YTOI/@@download/IGVFFI4243YTOI.tsv.gz # RAD51D SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI1170EWBM/@@download/IGVFFI1170EWBM.tsv.gz # BARD1 SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI9790OCYB/@@download/IGVFFI9790OCYB.tsv.gz # SBDS SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI4892XTFG/@@download/IGVFFI4892XTFG.tsv.gz # SFPQ SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI7883TKQN/@@download/IGVFFI7883TKQN.tsv.gz # CTCF SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI0147XRQL/@@download/IGVFFI0147XRQL.tsv.gz # XRCC2 SGE scores
 
-# Example: python3 data_parser.py --adapter SGE  --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI9974PZRX.tsv.gz --output-bucket-key variants_phenotypes/variants_phenotypes_SGE_IGVFFI9974PZRX.jsonl --label variants_phenotypes
+# Example: python3 data_parser.py --adapter SGE  --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI4965DIZV.tsv.gz --output-bucket-key variants_phenotypes/variants_phenotypes_SGE_IGVFFI4965DIZV.jsonl --label variants_phenotypes
 SGE.variants_phenotypes:
   collection: variants_phenotypes
   params:
@@ -3056,12 +3058,65 @@ SGE.variants_phenotypes:
   pypy3: false
   command: python3 data_parser.py --adapter SGE  --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --output-bucket-key variants_phenotypes/variants_phenotypes_SGE_{datafile}.jsonl --label variants_phenotypes
   datafiles:
-    - https://api.data.igvf.org/tabular-files/IGVFFI2810SLAX/@@download/IGVFFI2810SLAX.tsv.gz
-    - https://api.data.igvf.org/tabular-files/IGVFFI9974PZRX/@@download/IGVFFI9974PZRX.tsv.gz
-    - https://api.data.igvf.org/tabular-files/IGVFFI7008EHEH/@@download/IGVFFI7008EHEH.tsv.gz
-    - https://api.data.igvf.org/tabular-files/IGVFFI9138TFXQ/@@download/IGVFFI9138TFXQ.tsv.gz
-    - https://api.data.igvf.org/tabular-files/IGVFFI1361XVSO/@@download/IGVFFI1361XVSO.tsv.gz
-    - https://api.data.igvf.org/tabular-files/IGVFFI3125FMNW/@@download/IGVFFI3125FMNW.tsv.gz
+    - https://api.data.igvf.org/tabular-files/IGVFFI0128GDSO/@@download/IGVFFI0128GDSO.tsv.gz # BRCA2 SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI4965DIZV/@@download/IGVFFI4965DIZV.tsv.gz # PALB2 SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI4243YTOI/@@download/IGVFFI4243YTOI.tsv.gz # RAD51D SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI1170EWBM/@@download/IGVFFI1170EWBM.tsv.gz # BARD1 SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI9790OCYB/@@download/IGVFFI9790OCYB.tsv.gz # SBDS SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI4892XTFG/@@download/IGVFFI4892XTFG.tsv.gz # SFPQ SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI7883TKQN/@@download/IGVFFI7883TKQN.tsv.gz # CTCF SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI0147XRQL/@@download/IGVFFI0147XRQL.tsv.gz # XRCC2 SGE scores
+
+# Example: python3 data_parser.py --adapter SGE  --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI4965DIZV.tsv.gz --output-bucket-key coding_variants/coding_variants_SGE_IGVFFI4965DIZV.jsonl --label coding_variants
+SGE.coding_variants:
+  collection: coding_variants
+  params:
+    - label
+  pypy3: false
+  command: python3 data_parser.py --adapter SGE  --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --output-bucket-key coding_variants/coding_variants_SGE_{datafile}.jsonl --label coding_variants
+  datafiles:
+    - https://api.data.igvf.org/tabular-files/IGVFFI0128GDSO/@@download/IGVFFI0128GDSO.tsv.gz # BRCA2 SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI4965DIZV/@@download/IGVFFI4965DIZV.tsv.gz # PALB2 SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI4243YTOI/@@download/IGVFFI4243YTOI.tsv.gz # RAD51D SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI1170EWBM/@@download/IGVFFI1170EWBM.tsv.gz # BARD1 SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI9790OCYB/@@download/IGVFFI9790OCYB.tsv.gz # SBDS SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI4892XTFG/@@download/IGVFFI4892XTFG.tsv.gz # SFPQ SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI7883TKQN/@@download/IGVFFI7883TKQN.tsv.gz # CTCF SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI0147XRQL/@@download/IGVFFI0147XRQL.tsv.gz # XRCC2 SGE scores
+
+# Example: python3 data_parser.py --adapter SGE  --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI4965DIZV.tsv.gz --output-bucket-key variants_coding_variants/variants_coding_variants_SGE_IGVFFI4965DIZV.jsonl --label variants_coding_variants
+SGE.variants_coding_variants:
+  collection: variants_coding_variants
+  params:
+    - label
+  pypy3: false
+  command: python3 data_parser.py --adapter SGE  --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --output-bucket-key variants_coding_variants/variants_coding_variants_SGE_{datafile}.jsonl --label variants_coding_variants
+  datafiles:
+    - https://api.data.igvf.org/tabular-files/IGVFFI0128GDSO/@@download/IGVFFI0128GDSO.tsv.gz # BRCA2 SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI4965DIZV/@@download/IGVFFI4965DIZV.tsv.gz # PALB2 SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI4243YTOI/@@download/IGVFFI4243YTOI.tsv.gz # RAD51D SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI1170EWBM/@@download/IGVFFI1170EWBM.tsv.gz # BARD1 SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI9790OCYB/@@download/IGVFFI9790OCYB.tsv.gz # SBDS SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI4892XTFG/@@download/IGVFFI4892XTFG.tsv.gz # SFPQ SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI7883TKQN/@@download/IGVFFI7883TKQN.tsv.gz # CTCF SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI0147XRQL/@@download/IGVFFI0147XRQL.tsv.gz # XRCC2 SGE scores
+
+# Example: python3 data_parser.py --adapter SGE  --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI4965DIZV.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_SGE_IGVFFI4965DIZV.jsonl --label coding_variants_phenotypes
+SGE.coding_variants_phenotypes:
+  collection: coding_variants_phenotypes
+  params:
+    - label
+  pypy3: false
+  command: python3 data_parser.py --adapter SGE  --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_SGE_{datafile}.jsonl --label coding_variants_phenotypes
+  datafiles:
+    - https://api.data.igvf.org/tabular-files/IGVFFI0128GDSO/@@download/IGVFFI0128GDSO.tsv.gz # BRCA2 SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI4965DIZV/@@download/IGVFFI4965DIZV.tsv.gz # PALB2 SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI4243YTOI/@@download/IGVFFI4243YTOI.tsv.gz # RAD51D SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI1170EWBM/@@download/IGVFFI1170EWBM.tsv.gz # BARD1 SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI9790OCYB/@@download/IGVFFI9790OCYB.tsv.gz # SBDS SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI4892XTFG/@@download/IGVFFI4892XTFG.tsv.gz # SFPQ SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI7883TKQN/@@download/IGVFFI7883TKQN.tsv.gz # CTCF SGE scores
+    - https://api.data.igvf.org/tabular-files/IGVFFI0147XRQL/@@download/IGVFFI0147XRQL.tsv.gz # XRCC2 SGE scores
 
 # Example: python3 data_parser.py --adapter STARRseqVariantBiosample --filepath ~/dataset/IGVFFI7903VFKP.tsv --label variant --output-bucket-key variants/starr_seq_variants_IGVFFI7903VFKP.jsonl --output-bucket igvf-catalog-parsed-collections
 STARRseqVariantBiosample.variant:
