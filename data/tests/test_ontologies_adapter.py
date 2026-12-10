@@ -1,7 +1,6 @@
 import json
 
 from jsonschema import Draft202012Validator
-from rdflib import URIRef
 from unittest.mock import patch
 
 from adapters.ontologies_adapter import Ontology
@@ -590,13 +589,12 @@ def test_type_uri_enum_covers_all_predicates():
 
 
 def test_to_key_handles_various_cases():
-    assert Ontology.to_key(URIRef(
-        'http://purl.obolibrary.org/obo/CLO_0027762#subclass?id=123'
-    )) == 'CLO_0027762.subclass_id_123'
     assert Ontology.to_key(
-        URIRef('http://example.org/hgnc/10001')) == 'HGNC_10001'
-    assert Ontology.to_key(URIRef('http://example.org/12345')) is None
-    assert Ontology.to_key(URIRef('http://example.org/abc def')) == 'abcdef'
+        'http://purl.obolibrary.org/obo/CLO_0027762#subclass?id=123'
+    ) == 'CLO_0027762.subclass_id_123'
+    assert Ontology.to_key('http://example.org/hgnc/10001') == 'HGNC_10001'
+    assert Ontology.to_key('http://example.org/12345') is None
+    assert Ontology.to_key('http://example.org/abc def') == 'abcdef'
 
 
 def test_to_key_sanitizes_illegal_arangodb_key_characters():

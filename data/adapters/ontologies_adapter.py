@@ -515,8 +515,7 @@ class Ontology:
 
     def _write_edge(self, source, predicate, target, target_is_key=False):
         from_key = Ontology.to_key(node_text(source))
-        # rdflib URIRef is a str subclass. Keep a plain str so schema
-        # validation accepts the predicate IRI.
+        # A predicate may already be an IRI string. Schema validation needs a plain str.
         predicate_iri = predicate if type(
             predicate) is str else node_text(predicate)
         if target_is_key:
