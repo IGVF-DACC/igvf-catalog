@@ -40,6 +40,14 @@ parser.add_argument('--favor-on-disk-deduplication', action='store_true', defaul
 parser.add_argument('--mode', type=str, default='catalog',
                     choices=['igvfd', 'catalog'], help='mode for gencode gene')
 parser.add_argument('--ontology', type=str, help='Ontology name.')
+parser.add_argument(
+    '--ontology-file',
+    action='append',
+    default=None,
+    help='Ontology adapter. Repeat as name=path, in a fixed order. '
+         'One run writes ontology_terms/primary.jsonl.gz, '
+         'ontology_terms/secondary.jsonl.gz, and '
+         'ontology_terms_ontology_terms/primary.jsonl.gz.')
 parser.add_argument('--annotation-filepath', type=str,
                     help='Annotation CSV path for TopLD.')
 parser.add_argument('--ca-ids-path', type=str,
@@ -88,9 +96,17 @@ if args.reference_filepath is not None and args.adapter != MPRAAdapter.__name__:
             'Multiple --reference-filepath values are supported only by MPRAAdapter')
     args.reference_filepath = args.reference_filepath[0]
 
-if args.adapter != FileFileSet.__name__ and not args.filepath:
+ONTOLOGY_ADAPTERS = {Ontology.__name__}
+
+if args.adapter in ONTOLOGY_ADAPTERS and args.ontology_file and args.filepath:
     parser.error(
-        '--filepath is required unless using the FileFileSet adapter')
+        'Pass either --filepath with --ontology, or repeated --ontology-file, not both')
+
+if (args.adapter != FileFileSet.__name__ and not args.filepath
+        and not (args.adapter in ONTOLOGY_ADAPTERS and args.ontology_file)):
+    parser.error(
+        '--filepath is required unless using the FileFileSet adapter '
+        'or an ontology adapter with --ontology-file')
 
 # Validation defaults to on, except for the variant-loading adapters, whose source data is
 # known to contain records that currently fail schema validation (see base_adapter.py's
@@ -120,8 +136,7 @@ for arg in vars(args):
     else:
         setattr(adapter_signature_namespace, arg, getattr(args, arg))
 
-if non_adapter_signature_namespace.adapter == Ontology.__name__:
-    ontology_name = adapter_signature_namespace.ontology
+if non_adapter_signature_namespace.adapter in ONTOLOGY_ADAPTERS:
     # A local prefix and an S3 bucket are different destinations. Pass only the
     # one in use so get_writer can reject a run that asks for both.
     local_prefix = non_adapter_signature_namespace.output_local_path
@@ -140,30 +155,28 @@ if non_adapter_signature_namespace.adapter == Ontology.__name__:
             collections_tag=collections_tag,
         )
 
-    writer_primary = ontology_writer(
-        '-ontology-terms-primary.jsonl',
-        'ontology_terms/' + ontology_name + '-primary.jsonl.gz',
-    )
-    writer_secondary = ontology_writer(
-        '-ontology-terms-secondary.jsonl',
-        'ontology_terms/' + ontology_name + '-secondary.jsonl.gz',
-    )
-    writer_edge_primary = ontology_writer(
-        '-ontology-terms-edge-primary.jsonl',
-        'ontology_terms_ontology_terms/' + ontology_name + '-primary.jsonl.gz',
-    )
-    writer_edge_secondary = ontology_writer(
-        '-ontology-terms-edge-secondary.jsonl',
-        'ontology_terms_ontology_terms/' + ontology_name + '-secondary.jsonl.gz',
-    )
+    writers = [
+        ontology_writer(suffix, key)
+        for suffix, key in Ontology.OUTPUTS
+    ]
 
-    adapter = KEY_TO_ADAPTER[non_adapter_signature_namespace.adapter](
-        adapter_signature_namespace.filepath,
-        adapter_signature_namespace.ontology,
-        node_primary_writer=writer_primary,
-        node_secondary_writer=writer_secondary,
-        edge_primary_writer=writer_edge_primary,
-        edge_secondary_writer=writer_edge_secondary
+    ontology_files = adapter_signature_namespace.ontology_file
+    if ontology_files:
+        parsed_files = []
+        for spec in ontology_files:
+            name, separator, path = spec.partition('=')
+            if not separator or not name or not path:
+                parser.error('--ontology-file must be name=path')
+            parsed_files.append((name, path))
+        ontology_files = parsed_files
+    adapter = Ontology(
+        filepath=adapter_signature_namespace.filepath,
+        ontology=adapter_signature_namespace.ontology,
+        ontology_files=ontology_files,
+        node_primary_writer=writers[0],
+        node_secondary_writer=writers[1],
+        edge_primary_writer=writers[2],
+        validate=adapter_signature_namespace.validate,
     )
 else:
     writer = get_writer(

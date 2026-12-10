@@ -1,55 +1,87 @@
-from schemas.registry import get_schema
-from adapters.writer import Writer
-from adapters.helpers import get_file_fileset_by_accession_in_arangodb
-from adapters.archive_utils import get_file_accession
+"""Ontology adapter that reads RDF/XML with the Inspector loader.
+
+Inspector collects classes, English labels, and definitions. This adapter
+writes the catalog record shape: primary and secondary terms, GO subontology,
+database cross-references, and the subclass, part, and derives-from edges.
+Names stay lowercased. One run writes three shared files for every ontology
+it parses. Pass one ontology, or every ontology in a fixed order. A secondary
+term is written once: a later copy replaces it only when that copy adds a
+name, or adds a definition, description, or comment to a name. A term this run writes as primary is
+left out of the secondary file. A database cross-reference is written only
+when its target is a term this run writes.
+"""
+
+import gzip
 import json
-import os
 import re
-import sys
-from contextlib import ExitStack, redirect_stderr
-from io import StringIO
+from contextlib import ExitStack
 from typing import Optional
-from rdflib import Graph as RDFGraph, RDF, BNode, Literal, URIRef
-from rdflib.collection import Collection
-from funowl.converters.functional_converter import to_python as parse_functional_syntax
+
+import pyoxigraph
 from jsonschema import Draft202012Validator, ValidationError
 
-# Owlready2 prints this optional-acceleration notice directly to stderr on import,
-# including when another adapter is selected through active_adapters.
-_OWLREADY2_FALLBACK_NOTICE = (
-    "* Owlready2 * Warning: optimized Cython parser module 'owlready2_optimized' "
-    'is not available, defaulting to slower Python implementation'
+from adapters.archive_utils import get_file_accession
+from adapters.helpers import get_file_fileset_by_accession_in_arangodb
+from adapters.ontology_inspector import (
+    ALL_VALUES_FROM,
+    HAS_DB_XREF,
+    HAS_OBO_NAMESPACE,
+    HAS_RELATED_SYNONYM,
+    INTERSECTION_OF,
+    ON_PROPERTY,
+    RDF_FIRST,
+    RDF_REST,
+    SOME_VALUES_FROM,
+    SUBCLASS,
+    Inspector,
+    is_blank,
+    node_text,
 )
-with StringIO() as _owlready2_stderr:
-    try:
-        with redirect_stderr(_owlready2_stderr):
-            from owlready2 import *
-    finally:
-        for _line in _owlready2_stderr.getvalue().splitlines(keepends=True):
-            if _line.rstrip('\r\n') != _OWLREADY2_FALLBACK_NOTICE:
-                sys.stderr.write(_line)
+from adapters.writer import Writer
+from schemas.registry import get_schema
+
+# Catalog edge predicates. develops_from and achieves_planned_objective are
+# portal relations and are not in the catalog type_uri enum.
+_RESTRICTION_PREDICATES = {
+    'http://purl.obolibrary.org/obo/BFO_0000051',
+    'http://purl.obolibrary.org/obo/BFO_0000050',
+    'http://purl.obolibrary.org/obo/RO_0001000',
+}
 
 
 class Ontology:
+    """Parse RDF/XML ontologies with pyoxigraph into three shared output files.
 
-    ONTOLOGIES = {
-        'uberon': 'https://api.data.igvf.org/reference-files/IGVFFI7407XTPX/@@download/IGVFFI7407XTPX.owl.gz',
-        'clo': 'https://api.data.igvf.org/reference-files/IGVFFI0354CFDI/@@download/IGVFFI0354CFDI.owl.gz',
-        'cl': 'https://api.data.igvf.org/reference-files/IGVFFI1876TWNM/@@download/IGVFFI1876TWNM.owl.gz',
-        'pcl': 'https://api.data.igvf.org/reference-files/IGVFFI5988GBLY/@@download/IGVFFI5988GBLY.owl.gz',
-        'hp': 'https://api.data.igvf.org/reference-files/IGVFFI0664IPKB/@@download/IGVFFI0664IPKB.owl.gz',
-        'mondo': 'https://api.data.igvf.org/reference-files/IGVFFI7520SEBS/@@download/IGVFFI7520SEBS.owl.gz',
-        'go': 'https://api.data.igvf.org/reference-files/IGVFFI7433WATG/@@download/IGVFFI7433WATG.owl.gz',
-        'efo': 'https://api.data.igvf.org/reference-files/IGVFFI8049QQIN/@@download/IGVFFI8049QQIN.owl.gz',
-        'chebi': 'https://api.data.igvf.org/reference-files/IGVFFI6667HMZF/@@download/IGVFFI6667HMZF.owl.gz',
-        'vario': 'https://api.data.igvf.org/reference-files/IGVFFI8607NAKK/@@download/IGVFFI8607NAKK.xml.gz',
-        'orphanet': 'https://api.data.igvf.org/reference-files/IGVFFI4620DCPC/@@download/IGVFFI4620DCPC.owl.gz',
-        'ncit': 'https://api.data.igvf.org/reference-files/IGVFFI3556AFVR/@@download/IGVFFI3556AFVR.owl.gz',
-        'oba': 'https://api.data.igvf.org/reference-files/IGVFFI0656AUEU/@@download/IGVFFI0656AUEU.owl.gz',
-        'doid': 'https://api.data.igvf.org/reference-files/IGVFFI6329ZTOH/@@download/IGVFFI6329ZTOH.owl.gz',
-        'obi': 'https://api.data.igvf.org/reference-files/IGVFFI0416NIIE/@@download/IGVFFI0416NIIE.owl.gz',
-        'xco': 'https://api.data.igvf.org/reference-files/IGVFFI1486NXTD/@@download/IGVFFI1486NXTD.owl.gz'
-    }
+    ``ontology_files`` is a list of ``(ontology name, filepath)`` pairs parsed
+    in that order into the same writers. A single ``filepath`` and ``ontology``
+    is the one-ontology case. Load secondary files before primary files. A
+    stable secondary file needs every ontology, in a fixed order. Secondary
+    terms are held until the run finishes, so a term imported before its home
+    ontology is parsed can be dropped once that home record is primary.
+    """
+
+    # Known ontology names, in the order a full run parses them. The parser
+    # uses this only to reject an unknown name. File accessions come from the
+    # filepath. Download URLs live in data_sources.yaml.
+    ONTOLOGIES = (
+        'uberon',
+        'clo',
+        'cl',
+        'pcl',
+        'hp',
+        'mondo',
+        'go',
+        'efo',
+        'chebi',
+        'vario',
+        'orphanet',
+        'ncit',
+        'oba',
+        'doid',
+        'obi',
+        'xco',
+        'bao',
+    )
 
     SOURCE_LINKS = {
         'go': 'https://geneontology.org/',
@@ -70,7 +102,7 @@ class Ontology:
         'orphanet': 'https://www.orpha.net/',
         'doid': 'https://disease-ontology.org/',
         'obi': 'https://obi-ontology.org/',
-        'xco': 'https://obofoundry.org/ontology/xco.html'
+        'xco': 'https://obofoundry.org/ontology/xco.html',
     }
 
     # Catalog source label when it is not the ontology key in uppercase.
@@ -82,81 +114,44 @@ class Ontology:
     GO_SUBONTOLGIES = ['molecular_function',
                        'cellular_component', 'biological_process']
 
-    HAS_PART = URIRef('http://purl.obolibrary.org/obo/BFO_0000051')
-    PART_OF = URIRef('http://purl.obolibrary.org/obo/BFO_0000050')
-    SUBCLASS = URIRef(
-        'http://www.w3.org/2000/01/rdf-schema#subClassOf')
-    DB_XREF = URIRef(
-        'http://www.geneontology.org/formats/oboInOwl#hasDbXref')
-    DERIVES_FROM = URIRef(
-        'http://purl.obolibrary.org/obo/RO_0001000')
-    INTERSECTION_OF = URIRef(
-        'http://www.w3.org/2002/07/owl#intersectionOf')
+    HAS_PART = 'http://purl.obolibrary.org/obo/BFO_0000051'
+    PART_OF = 'http://purl.obolibrary.org/obo/BFO_0000050'
+    SUBCLASS = 'http://www.w3.org/2000/01/rdf-schema#subClassOf'
+    DB_XREF = 'http://www.geneontology.org/formats/oboInOwl#hasDbXref'
+    DERIVES_FROM = 'http://purl.obolibrary.org/obo/RO_0001000'
 
-    LABEL = URIRef('http://www.w3.org/2000/01/rdf-schema#label')
-    RESTRICTION = URIRef(
-        'http://www.w3.org/2002/07/owl#Restriction')
-    TYPE = URIRef(
-        'http://www.w3.org/1999/02/22-rdf-syntax-ns#type')
-    ON_PROPERTY = URIRef(
-        'http://www.w3.org/2002/07/owl#onProperty')
-    SOME_VALUES_FROM = URIRef(
-        'http://www.w3.org/2002/07/owl#someValuesFrom')
-    ALL_VALUES_FROM = URIRef(
-        'http://www.w3.org/2002/07/owl#allValuesFrom')
-    NAMESPACE = URIRef(
-        'http://www.geneontology.org/formats/oboInOwl#hasOBONamespace')
-    EXACT_SYNONYM = URIRef(
-        'http://www.geneontology.org/formats/oboInOwl#hasExactSynonym')
-    RELATED_SYNONYM = URIRef(
-        'http://www.geneontology.org/formats/oboInOwl#hasRelatedSynonym')
-    DESCRIPTION = URIRef(
-        'http://purl.obolibrary.org/obo/IAO_0000115')
-
-    # PREDICATES + RESTRICTION_PREDICATES together are the closed set of URIs ever written to
-    # an edge's `type_uri` (see process_edges below). Keep this in sync with the `type_uri`
-    # enum in data/schemas/edges/ontology_terms_ontology_terms.Ontology.json -- adding a
-    # predicate here without updating that enum will fail schema validation.
+    # Keep this in sync with the type_uri enum in
+    # data/schemas/edges/ontology_terms_ontology_terms.Ontology.json.
     PREDICATES = [SUBCLASS, DB_XREF]
     RESTRICTION_PREDICATES = [HAS_PART, PART_OF, DERIVES_FROM]
 
-    EXCLUDED_URIS = {
-        # Add other properties you want to exclude when finding all nodes from an intersectionOf
-        URIRef('http://www.w3.org/2002/07/owl#Restriction'),
-        URIRef('http://www.w3.org/2002/07/owl#Class'),
-        URIRef('http://purl.obolibrary.org/obo/BFO_0000050'),
-        URIRef('http://purl.obolibrary.org/obo/RO_0000052')
-    }
-
-    # Some ontology releases import a term from another ontology (e.g. CL importing a
-    # STATO term) and end up declaring the same IRI as both a property and an owl:Class
-    # ("punning"). Owlready2 models each IRI as a single typed entity and raises a hard
-    # TypeError on such conflicts, so we strip the redundant owl:Class declaration
-    # before loading (see _dedupe_punned_classes).
-    CLASS_DECL_RE = re.compile(r'<owl:Class rdf:about="([^"]+)"')
-    PROPERTY_DECL_RE = re.compile(
-        r'<owl:(?:AnnotationProperty|ObjectProperty|DatatypeProperty) rdf:about="([^"]+)"')
-
     # ArangoDB document keys only allow letters, digits, and _ - : . @ ( ) + , = ; $ ! * ' %
-    # (https://docs.arangodb.com/stable/concepts/data-structure/documents/document-keys/).
-    # Anything else (e.g. '#', '/' from xref values like "Wikipedia:Artery#Systemic_arteries")
-    # must be substituted or ArangoDB rejects the insert with "illegal document key".
     ILLEGAL_KEY_CHARS_RE = re.compile(r"[^a-zA-Z0-9_\-:.@()+,=;$!*'%]")
+
+    OUTPUTS = (
+        ('-ontology-terms-primary.jsonl', 'ontology_terms/primary.jsonl.gz'),
+        ('-ontology-terms-secondary.jsonl', 'ontology_terms/secondary.jsonl.gz'),
+        ('-ontology-terms-edge-primary.jsonl',
+         'ontology_terms_ontology_terms/primary.jsonl.gz'),
+    )
 
     def __init__(
         self,
-        filepath,
-        ontology,
+        filepath=None,
+        ontology=None,
         node_primary_writer: Optional[Writer] = None,
         node_secondary_writer: Optional[Writer] = None,
         edge_primary_writer: Optional[Writer] = None,
         edge_secondary_writer: Optional[Writer] = None,
-        validate=False,
-        **kwargs
+        validate=True,
+        ontology_files=None,
     ):
-        self.filepath = filepath
-        self.ontology = ontology
-        self.file_accession = get_file_accession(Ontology.ONTOLOGIES[ontology])
+        files = self._ontology_files(filepath, ontology, ontology_files)
+        first_ontology, first_path = files[0]
+        self.ontology_files = files
+        self.filepath = first_path
+        self.ontology = first_ontology
+        self.file_accession = get_file_accession(first_path)
         self.node_primary_writer = node_primary_writer
         self.node_secondary_writer = node_secondary_writer
         self.edge_primary_writer = edge_primary_writer
@@ -164,9 +159,9 @@ class Ontology:
         self.validate = validate
         if self.validate:
             self.schema_node = get_schema(
-                'nodes', 'ontology_terms', self.__class__.__name__)
+                'nodes', 'ontology_terms', 'Ontology')
             self.schema_edge = get_schema(
-                'edges', 'ontology_terms_ontology_terms', self.__class__.__name__)
+                'edges', 'ontology_terms_ontology_terms', 'Ontology')
             self.validator_node = Draft202012Validator(self.schema_node)
             self.validator_edge = Draft202012Validator(self.schema_edge)
 
@@ -178,273 +173,6 @@ class Ontology:
                 self.validator_edge.validate(doc)
         except ValidationError as e:
             raise ValueError(f'Document validation failed: {e.message}')
-
-    def process_file(self):
-        # primary: for example, Go ontology defining a Go term
-        # secondary: for example, HPO ontology defining a Go term
-        # primary data will replace secondary data when loading into DB
-        # ExitStack guarantees every writer is closed (and tagged on success)
-        # even if process_ontology raises or returns early.
-        with ExitStack() as stack:
-            stack.enter_context(self.node_primary_writer)
-            stack.enter_context(self.node_secondary_writer)
-            stack.enter_context(self.edge_primary_writer)
-            stack.enter_context(self.edge_secondary_writer)
-
-            self.outputs = {
-                'node': {
-                    'primary': self.node_primary_writer,
-                    'secondary': self.node_secondary_writer
-                },
-                'edge': {
-                    'primary': self.edge_primary_writer,
-                    'secondary': self.edge_secondary_writer
-                }
-            }
-
-            self.process_ontology()
-
-    def process_ontology(self):
-        self.file_fileset = get_file_fileset_by_accession_in_arangodb(
-            self.file_accession)
-        file_set_accession = self.file_fileset.get(
-            'file_set_id') if self.file_fileset else None
-        for writer in (self.node_primary_writer, self.node_secondary_writer,
-                       self.edge_primary_writer, self.edge_secondary_writer):
-            writer.add_tag('portal_accessions', self.file_accession)
-            if file_set_accession:
-                writer.add_tag('portal_accessions', file_set_accession)
-
-        self.collection_class = self.file_fileset['class']
-        self.method = self.file_fileset['method']
-
-        converted_path = self._convert_functional_syntax_if_needed(
-            self.filepath)
-        onto_path = self._dedupe_punned_classes(converted_path)
-        onto = get_ontology(onto_path).load()
-        if onto_path != converted_path:
-            os.remove(onto_path)
-        if converted_path != self.filepath:
-            os.remove(converted_path)
-        with onto:
-            self.graph = default_world.as_rdflib_graph()
-            print('Processing {}...'.format(self.ontology))
-            self.clear_cache()
-            self.cache_edge_properties()
-            self.cache_node_properties()
-
-            for predicate in Ontology.PREDICATES:
-                nodes = self.process_edges(predicate)
-
-                if self.ontology != 'go':
-                    self.process_nodes(nodes)
-                else:
-                    # Go nodes are processed independently of predicates to consider subontologies
-                    nodes_in_go_namespaces = self.find_go_nodes(self.graph)
-                    self.process_nodes(nodes, nodes_in_go_namespaces)
-
-    def _convert_functional_syntax_if_needed(self, filepath):
-        """
-        Owlready2 only understands RDF/XML, OWL/XML and NTriples (see _guess_format in
-        owlready2/driver.py). Some ontology releases (e.g. a VARIO release) are published
-        in OWL 2 Functional-Style Syntax instead (starting with "Prefix(" / "Ontology("
-        rather than "<"), which owlready2 misdetects as ntriples and fails to parse with
-        an OwlReadyOntologyParsingError. Detect that case and convert to RDF/XML via
-        funowl before handing the file to owlready2; otherwise return filepath unchanged.
-        """
-        with open(filepath, 'rb') as f:
-            head = f.read(4096).lstrip()
-
-        if head.startswith(b'<'):
-            return filepath
-
-        print(f'{filepath} does not look like RDF/XML; parsing it as OWL '
-              'Functional-Style Syntax and converting to RDF/XML.')
-        doc = parse_functional_syntax(filepath, print_progress=False)
-        graph = RDFGraph()
-        doc.to_rdf(graph)
-
-        converted_path = filepath + '.converted.owl'
-        graph.serialize(destination=converted_path, format='xml')
-        return converted_path
-
-    def _dedupe_punned_classes(self, filepath):
-        """
-        Scan an OWL/XML file for IRIs declared as both a property (owl:AnnotationProperty,
-        owl:ObjectProperty or owl:DatatypeProperty) and an owl:Class. If any are found,
-        write a copy of the file with the redundant owl:Class declaration(s) removed and
-        return its path; otherwise return the original filepath unchanged.
-        """
-        property_iris = set()
-        class_iris = set()
-        with open(filepath, 'r') as f:
-            for line in f:
-                prop_match = Ontology.PROPERTY_DECL_RE.search(line)
-                if prop_match:
-                    property_iris.add(prop_match.group(1))
-                    continue
-                class_match = Ontology.CLASS_DECL_RE.search(line)
-                if class_match:
-                    class_iris.add(class_match.group(1))
-
-        punned = property_iris & class_iris
-        if not punned:
-            return filepath
-
-        print('Dropping owl:Class declaration(s) also declared as a property '
-              '(owlready2 cannot load an IRI typed as both): ' + ', '.join(sorted(punned)))
-
-        cleaned_path = filepath + '.deduped.owl'
-        in_punned_class = False
-        with open(filepath, 'r') as src, open(cleaned_path, 'w') as dst:
-            for line in src:
-                if in_punned_class:
-                    if '</owl:Class>' in line:
-                        in_punned_class = False
-                    continue
-
-                class_match = Ontology.CLASS_DECL_RE.search(line)
-                if class_match and class_match.group(1) in punned:
-                    if not line.rstrip().endswith('/>'):
-                        in_punned_class = True
-                    continue
-
-                dst.write(line)
-
-        return cleaned_path
-
-    def process_edges(self, predicate):
-        nodes = set()
-
-        edges = list(self.graph.subject_objects(
-            predicate=predicate, unique=True))
-
-        for edge in edges:
-            from_node, to_node = edge
-
-            if self.is_blank(from_node):
-                continue
-            to_nodes = [to_node]
-            restriction_predicate = None
-            restriction_nodes = None
-            if self.is_blank(to_node):
-                if self.is_a_restriction_block(to_node):
-                    restriction_predicate, restriction_nodes = self.read_restriction_block(
-                        to_node, from_node)
-                    if restriction_predicate is None or restriction_nodes is None:
-                        continue
-                    to_nodes = restriction_nodes
-
-            nodes.add(from_node)
-            nodes.update(to_nodes)
-            predicate_for_props = restriction_predicate if restriction_predicate else predicate
-            from_node_key = Ontology.to_key(from_node)
-            predicate_key = Ontology.to_key(predicate_for_props)
-
-            if from_node_key is None or predicate_key is None:
-                continue
-            for to_node in to_nodes:
-                # Ignore literal nodes such as numeric values and strings. Example: BNode('397')
-                if isinstance(to_node, BNode):
-                    continue
-                to_node_key = Ontology.to_key(to_node)
-                if to_node_key is None:
-                    continue
-                if predicate == Ontology.DB_XREF:
-                    if to_node.__class__ == Literal:
-                        if str(to_node) == str(from_node):
-                            print('Skipping self xref for: ' + from_node_key)
-                            continue
-
-                        # only accepting IDs in the form <ontology>:<ontology_id>
-                        if len(str(to_node).split(':')) != 2:
-                            print(
-                                'Unsupported format for xref: ' + str(to_node))
-                            continue
-
-                        to_node_key = Ontology.sanitize_key(
-                            str(to_node).replace(':', '_'))
-
-                        if from_node_key == to_node_key:
-                            print('Skipping self xref for: ' + from_node_key)
-                            continue
-                    else:
-                        print('Ignoring non literal xref: {}'.format(str(to_node)))
-                        continue
-
-                key = '{}_{}_{}'.format(
-                    from_node_key,
-                    predicate_key,
-                    to_node_key
-                )
-                props = {
-                    '_key': key,
-                    '_from': 'ontology_terms/' + from_node_key,
-                    '_to': 'ontology_terms/' + to_node_key,
-                    'name': self.predicate_name(predicate_for_props),
-                    'type_uri': str(predicate_for_props),
-                    'source': self.source_name(),
-                    'source_url': Ontology.SOURCE_LINKS.get(self.ontology.lower()),
-                    'class': self.collection_class,
-                    'method': self.method,
-                    'files_filesets': 'files_filesets/' + self.file_accession
-                }
-
-                inverse_name = 'type of'  # for name = subclass
-                if props['name'] == 'database cross-reference':
-                    inverse_name = 'database cross-reference'
-                elif props['name'] == 'derives from':
-                    inverse_name = 'derives'
-                elif props['name'] == 'has part':
-                    inverse_name = 'part of'
-                elif props['name'] == 'part of':
-                    inverse_name = 'has part'
-                elif props['name'] == 'originate from same individual as':
-                    inverse_name = 'originate from same individual as'
-                props['inverse_name'] = inverse_name
-                if self.validate:
-                    self.validate_doc(props, 'edge')
-                self.save_props(props, True, 'edge')
-
-        return nodes
-
-    def process_nodes(self, nodes, go_namespaces={}):
-        for node in nodes:
-            # avoiding blank nodes and other arbitrary node types
-            if not isinstance(node, URIRef):
-                continue
-
-            term_id = str(node).split('/')[-1]
-
-            key = Ontology.to_key(node)
-            if key is None:
-                continue
-
-            props = {
-                '_key': key,
-                'uri': str(node),
-                'term_id': str(node).split('/')[-1],
-                'name': ', '.join(set(self.get_all_property_values_from_node(node, 'term_names'))).lower(),
-                'description': ' '.join(set(self.get_all_property_values_from_node(node, 'descriptions'))),
-                'synonyms': list(set(self.get_all_property_values_from_node(node, 'related_synonyms') +
-                                     self.get_all_property_values_from_node(node, 'exact_synonyms'))),
-                'source': self.source_name(),
-                'source_url': Ontology.SOURCE_LINKS.get(self.ontology.lower()),
-                'subontology': go_namespaces.get(node, None),
-                'class': self.collection_class,
-                'method': self.method,
-                'files_filesets': 'files_filesets/' + self.file_accession
-            }
-
-            if self.validate:
-                self.validate_doc(props, 'node')
-
-            # Own terms are primary; terms imported from another ontology are secondary.
-            # Match the id prefix as a token so CL keeps CL_* and not CLM_* or CLO_*.
-            self.save_props(
-                props,
-                primary=term_id.lower().startswith(self.ontology.lower() + '_'),
-                prop_type='node')
 
     def source_name(self):
         key = self.ontology.lower()
@@ -458,38 +186,30 @@ class Ontology:
 
     def predicate_name(self, predicate):
         predicate = str(predicate)
-        if predicate == str(Ontology.HAS_PART):
+        if predicate == Ontology.HAS_PART:
             return 'has part'
-        elif predicate == str(Ontology.PART_OF):
+        elif predicate == Ontology.PART_OF:
             return 'part of'
-        elif predicate == str(Ontology.SUBCLASS):
+        elif predicate == Ontology.SUBCLASS:
             return 'subclass'
-        elif predicate == str(Ontology.DB_XREF):
+        elif predicate == Ontology.DB_XREF:
             return 'database cross-reference'
-        elif predicate == str(Ontology.DERIVES_FROM):
+        elif predicate == Ontology.DERIVES_FROM:
             return 'derives from'
         return ''
-
-    # "http://purl.obolibrary.org/obo/CLO_0027762#subclass?id=123" => "CLO_0027762.subclass_id=123"
-    # "12345" => "number_12345" - there are cases where URIs are just numbers, e.g. HPO
 
     @classmethod
     def to_key(cls, node_uri):
         components = str(node_uri).split('/')
-
         key = components[-1]
         key = key.replace('#', '.').replace('?', '_')
         key = key.replace('&', '.').replace('=', '_')
         key = key.replace('/', '_').replace('~', '.')
         key = key.replace(' ', '')
-
-        # special case for HGNC, e.g. "hgnc/10001"
         if len(components) >= 2 and components[-2] == 'hgnc':
             key = components[-2].upper() + '_' + components[-1]
-
         if key.replace('.', '').isnumeric():
             return None
-
         return cls.sanitize_key(key)
 
     @classmethod
@@ -497,145 +217,346 @@ class Ontology:
         """Replace characters ArangoDB disallows in document keys (e.g. '#', '/') with '_'."""
         return cls.ILLEGAL_KEY_CHARS_RE.sub('_', key)
 
-    # Example of a restriction block:
-    # <rdfs:subClassOf>
-    #     <owl:Restriction>
-    #         <owl:onProperty rdf:resource="http://purl.obolibrary.org/obo/RO_0001000"/>
-    #         <owl:someValuesFrom rdf:resource="http://purl.obolibrary.org/obo/CL_0000056"/>
-    #     </owl:Restriction>
-    # </rdfs:subClassOf>
-    # This block must be interpreted as the triple (s, p, o):
-    # (parent object, http://purl.obolibrary.org/obo/RO_0001000, http://purl.obolibrary.org/obo/CL_0000056)
+    @staticmethod
+    def _ontology_files(filepath, ontology, ontology_files):
+        if ontology_files is not None:
+            files = list(ontology_files)
+        elif filepath is not None and ontology is not None:
+            files = [(ontology, filepath)]
+        else:
+            raise ValueError(
+                'Pass filepath and ontology, or ontology_files as '
+                '(ontology name, filepath) pairs')
+        if not files:
+            raise ValueError('ontology_files is empty')
+        unknown = [name for name,
+                   _path in files if name not in Ontology.ONTOLOGIES]
+        if unknown:
+            raise ValueError(
+                'Unknown ontology names: ' + ', '.join(unknown))
+        return files
 
-    def is_a_restriction_block(self, node):
-        node_type = self.get_all_property_values_from_node(node, 'node_types')
-        return node_type and node_type[0] == str(Ontology.RESTRICTION)
+    def process_file(self):
+        # Writers stay open for every ontology so one run appends into the
+        # same three files. ExitStack still closes them if a later file fails.
+        # Every edge is a statement from the file being parsed, so there is
+        # no secondary edge file.
+        with ExitStack() as stack:
+            stack.enter_context(self.node_primary_writer)
+            stack.enter_context(self.node_secondary_writer)
+            stack.enter_context(self.edge_primary_writer)
 
-    def get_all_nodes_from_intersection_of(self, node, visited=None, depth=0, max_depth=10):
+            self.outputs = {
+                'node': {
+                    'primary': self.node_primary_writer,
+                    'secondary': self.node_secondary_writer
+                },
+                'edge': {
+                    'primary': self.edge_primary_writer,
+                    'secondary': self.edge_primary_writer
+                }
+            }
+            # The same subject, predicate, and object can be asserted by more
+            # than one ontology. Keep the first copy, in ontology_files order.
+            self._written_edges = set()
+            # Primary keys are known only after every file. Secondary records
+            # stay here until then, one per key.
+            self._primary_term_keys = set()
+            self._secondary_terms = {}
+            # A cross-reference target may be a class in a later file. Hold
+            # these edges until every term this run will write is known.
+            self._pending_xrefs = []
+            self._tagged_accessions = set()
+
+            for ontology, filepath in self.ontology_files:
+                self.ontology = ontology
+                self.filepath = filepath
+                self.file_accession = get_file_accession(filepath)
+                self.process_ontology()
+            self._flush_secondary_terms()
+            self._flush_dbxrefs()
+
+    def process_ontology(self):
+        self.file_fileset = get_file_fileset_by_accession_in_arangodb(
+            self.file_accession)
+        file_set_accession = self.file_fileset.get(
+            'file_set_id') if self.file_fileset else None
+        # The edge file is not tagged. Its accessions are the same as the
+        # ontology_terms files. File accessions go on the primary terms file
+        # and file-set accessions go on the secondary terms file. We tag this
+        # way to fit the 256-character limit on one S3 tag value.
+        self._tag_portal_accession(
+            self.node_primary_writer, self.file_accession)
+        self._tag_portal_accession(
+            self.node_secondary_writer, file_set_accession)
+
+        self.collection_class = self.file_fileset['class']
+        self.method = self.file_fileset['method']
+        self._ensure_rdf_xml()
+        print('Processing {}...'.format(self.ontology))
+        inspector = Inspector(self.filepath)
+        self._written_terms = set()
+        for cls in inspector.allclasses:
+            self._write_term(inspector, cls)
+            self._write_class_edges(inspector, cls)
+        self._write_dbxrefs(inspector)
+
+    def _tag_portal_accession(self, writer, accession):
+        if not accession or accession in self._tagged_accessions:
+            return
+        self._tagged_accessions.add(accession)
+        writer.add_tag('portal_accessions', accession)
+
+    def _ensure_rdf_xml(self):
+        opener = gzip.open if str(self.filepath).endswith('.gz') else open
+        with opener(self.filepath, 'rb') as handle:
+            head = handle.read(4096).lstrip()
+        if not head.startswith(b'<'):
+            raise ValueError(
+                f'{self.filepath} is not RDF/XML. Ontology reads '
+                'RDF/XML ontology files.'
+            )
+
+    def _write_term(self, inspector, subject):
+        iri = node_text(subject)
+        key = Ontology.to_key(iri)
+        if key is None or key in self._written_terms:
+            return
+        if not isinstance(subject, pyoxigraph.NamedNode):
+            return
+        term_id = iri.split('/')[-1]
+        synonyms = inspector.get_synonyms(subject)
+        for synonym in inspector.objects(subject, HAS_RELATED_SYNONYM):
+            text = node_text(synonym)
+            if text not in synonyms:
+                synonyms.append(text)
+        fields = inspector.definition_fields(subject, self.ontology)
+        props = {
+            '_key': key,
+            'uri': iri,
+            'term_id': term_id,
+            'name': inspector.preferred_label(subject).lower(),
+            'definition': fields.get('definition') or '',
+            'description': fields.get('description') or '',
+            'comments': fields.get('comments') or [],
+            'is_obsolete': inspector.is_obsolete(subject),
+            'synonyms': synonyms,
+            'source': self.source_name(),
+            'source_url': Ontology.SOURCE_LINKS.get(self.ontology.lower()),
+            'subontology': self._subontology(inspector, subject),
+            'class': self.collection_class,
+            'method': self.method,
+            'files_filesets': 'files_filesets/' + self.file_accession,
+        }
+        if self.validate:
+            self.validate_doc(props, 'node')
+        # Own terms are primary; terms imported from another ontology are secondary.
+        # Match the id prefix as a token so CL keeps CL_* and not CLM_* or CLO_*.
+        if term_id.lower().startswith(self.ontology.lower() + '_'):
+            self.save_props(props, True, 'node')
+            self._primary_term_keys.add(key)
+        else:
+            self._keep_secondary_term(props)
+        self._written_terms.add(key)
+
+    def _keep_secondary_term(self, props):
+        """Keep one secondary record for this key.
+
+        A later record replaces the stored one when it has a name and the
+        stored record does not, or when it has a name and a definition,
+        description, or comment and the stored record has a name only. Every
+        other later record is dropped.
         """
-        Recursively extract non-BNode URIs from a node, avoiding cycles
-        and optionally limiting max recursion depth.
+        stored = self._secondary_terms.get(props['_key'])
+        if stored is None or self._later_secondary_is_more_complete(stored, props):
+            self._secondary_terms[props['_key']] = props
+
+    @staticmethod
+    def _has_term_text(props):
+        return bool(
+            props.get('definition')
+            or props.get('description')
+            or props.get('comments')
+        )
+
+    @staticmethod
+    def _later_secondary_is_more_complete(earlier, later):
+        earlier_name = earlier.get('name') or ''
+        later_name = later.get('name') or ''
+        if later_name and not earlier_name:
+            return True
+        if (later_name and Ontology._has_term_text(later)
+                and earlier_name and not Ontology._has_term_text(earlier)):
+            return True
+        return False
+
+    def _flush_secondary_terms(self):
+        """Write secondary terms that this run did not also write as primary."""
+        for key, props in self._secondary_terms.items():
+            if key in self._primary_term_keys:
+                continue
+            self.save_props(props, False, 'node')
+
+    def _written_term_keys(self):
+        """Primary terms plus secondary terms that were not also primary."""
+        return self._primary_term_keys | self._secondary_terms.keys()
+
+    def _flush_dbxrefs(self):
+        """Write cross-references whose target is a term this run wrote."""
+        term_keys = self._written_term_keys()
+        for props in self._pending_xrefs:
+            to_key = props['_to'].split('/', 1)[-1]
+            if to_key not in term_keys:
+                continue
+            self.save_props(props, True, 'edge')
+
+    def _subontology(self, inspector, subject):
+        if self.ontology != 'go':
+            return None
+        for namespace in inspector.objects(subject, HAS_OBO_NAMESPACE):
+            text = node_text(namespace)
+            if text in Ontology.GO_SUBONTOLGIES:
+                return text
+        return None
+
+    def _write_class_edges(self, inspector, cls):
+        for parent in inspector.objects(cls, SUBCLASS):
+            if is_blank(parent):
+                self._write_restriction(inspector, cls, parent)
+                continue
+            if parent.value in (
+                    'http://www.w3.org/2002/07/owl#Thing',
+                    'http://www.w3.org/2002/07/owl#Nothing',
+                    'http://www.w3.org/2000/01/rdf-schema#Resource',
+                    'http://www.w3.org/2000/01/rdf-schema#Literal',
+            ):
+                continue
+            self._write_edge(cls, Ontology.SUBCLASS, parent)
+
+    def _write_restriction(self, inspector, cls, restriction):
+        for prop in inspector.objects(restriction, ON_PROPERTY):
+            predicate = node_text(prop)
+            if predicate not in _RESTRICTION_PREDICATES:
+                continue
+            for target in self._restriction_targets(inspector, restriction, predicate):
+                self._write_edge(cls, predicate, target)
+
+    def _restriction_targets(self, inspector, restriction, predicate):
+        if predicate == str(Ontology.DERIVES_FROM):
+            targets = self._derives_from_targets(inspector, restriction)
+            if targets:
+                return targets
+        else:
+            targets = [
+                filler for filler in inspector.objects(restriction, SOME_VALUES_FROM)
+                if not is_blank(filler)
+            ]
+            if targets:
+                return targets
+        return [
+            filler for filler in inspector.objects(restriction, ALL_VALUES_FROM)
+            if not is_blank(filler)
+        ]
+
+    def _derives_from_targets(self, inspector, restriction):
+        """Named derives_from fillers, including intersection lists.
+
+        A named filler is stored as itself. A blank filler is an intersection
+        list. Each named rdf:first member is stored. The following restriction's
+        someValuesFrom intersection is walked the same way: each named first
+        member, then the named member on the rest of that list.
         """
-        if visited is None:
-            visited = set()
-        if node in visited or depth > max_depth:
-            return []
+        targets = []
+        for filler in inspector.objects(restriction, SOME_VALUES_FROM):
+            if not is_blank(filler):
+                targets.append(filler)
+                continue
+            for intersection in inspector.objects(filler, INTERSECTION_OF):
+                for first in inspector.objects(intersection, RDF_FIRST):
+                    if not is_blank(first):
+                        targets.append(first)
+                for rest in inspector.objects(intersection, RDF_REST):
+                    for rest_first in inspector.objects(rest, RDF_FIRST):
+                        for inner_filler in inspector.objects(
+                                rest_first, SOME_VALUES_FROM):
+                            for inner_intersection in inspector.objects(
+                                    inner_filler, INTERSECTION_OF):
+                                targets.extend(self._intersection_members(
+                                    inspector, inner_intersection))
+        return targets
 
-        visited.add(node)
-        found = []
+    def _intersection_members(self, inspector, intersection):
+        members = []
+        for member in inspector.objects(intersection, RDF_FIRST):
+            if not is_blank(member):
+                members.append(member)
+        for rest in inspector.objects(intersection, RDF_REST):
+            for next_member in inspector.objects(rest, RDF_FIRST):
+                if not is_blank(next_member):
+                    members.append(next_member)
+        return members
 
-        if isinstance(node, URIRef):
-            if node not in self.EXCLUDED_URIS:
-                return [node]
-            else:
-                return []
+    def _write_dbxrefs(self, inspector):
+        for subject, xref in inspector.subject_objects(HAS_DB_XREF):
+            if is_blank(subject) or not isinstance(xref, pyoxigraph.Literal):
+                continue
+            self._write_term(inspector, subject)
+            xref_text = node_text(xref)
+            if xref_text == node_text(subject):
+                continue
+            if len(xref_text.split(':')) != 2:
+                continue
+            to_key = Ontology.sanitize_key(xref_text.replace(':', '_'))
+            from_key = Ontology.to_key(node_text(subject))
+            if from_key is None or from_key == to_key:
+                continue
+            self._write_edge(subject, Ontology.DB_XREF,
+                             to_key, target_is_key=True)
 
-        # If this is a list (owl:intersectionOf, etc.)
-        if (node, RDF.first, None) in self.graph:
-            try:
-                items = Collection(self.graph, node)
-                for item in items:
-                    found.extend(self.get_all_nodes_from_intersection_of(
-                        item, visited, depth + 1, max_depth))
-            except Exception as e:
-                print(f'Collection parse error: {e}')
-            return found
-
-        # Otherwise, walk predicate-objects
-        for _, o in self.graph.predicate_objects(node):
-            found.extend(self.get_all_nodes_from_intersection_of(
-                o, visited, depth + 1, max_depth))
-
-        return found
-
-    # read a restriction block and return the predicate and the nodes it restricts to
-    def read_restriction_block(self, node, from_node):
-        restricted_property = self.get_all_property_values_from_node(
-            node, 'on_property')
-        # assuming a restriction block will always contain only one `owl:onProperty` triple
-        if restricted_property and restricted_property[0] not in str(Ontology.RESTRICTION_PREDICATES):
-            return None, None
-
-        restriction_predicate_str = str(restricted_property[0])
-        # returning the pair (owl:onProperty value, owl:someValuesFrom or owl:allValuesFrom value)
-        # assuming a owl:Restriction block in a rdf:subClassOf will contain only one `owl:someValuesFrom` or `owl:allValuesFrom` triple
-        some_values_from_nodes = self.get_all_property_nodes_from_node(
-            node, 'some_values_from')
-        if some_values_from_nodes:
-            if not self.is_blank(some_values_from_nodes[0]):
-                return (restriction_predicate_str, some_values_from_nodes)
-            else:
-                # for DERIVES_FROM, we need to get the intersectionOf from the blank node
-                if restriction_predicate_str == str(self.DERIVES_FROM) and self.ontology.lower() in ['uberon', 'efo', 'obi', 'doid', 'hp', 'mondo', 'oba']:
-                    # get intersectionOf from this blank node
-                    intersection_of = self.get_all_property_nodes_from_node(
-                        some_values_from_nodes[0], 'intersection_of')
-                    if intersection_of:
-                        all_nodes = self.get_all_nodes_from_intersection_of(
-                            intersection_of[0])
-                        all_nodes_uris = [
-                            node for node in all_nodes if isinstance(node, URIRef)]
-                        return (restriction_predicate_str, all_nodes_uris)
-
-        all_values_from_nodes = self.get_all_property_nodes_from_node(
-            node, 'all_values_from')
-        if all_values_from_nodes:
-            return (restriction_predicate_str, all_values_from_nodes)
-
-        return (None, None)
-
-    def find_go_nodes(self, graph):
-        # subontologies are defined as `namespaces`
-        nodes_in_namespaces = list(graph.subject_objects(
-            predicate=Ontology.NAMESPACE))
-
-        node_namespace_lookup = {}
-        for n in nodes_in_namespaces:
-            node = n[0]
-            namespace = str(n[1])
-            if namespace in Ontology.GO_SUBONTOLGIES:
-                node_namespace_lookup[node] = namespace
-
-        return node_namespace_lookup
-
-    def is_blank(self, node):
-        # a BNode according to rdflib is a general node (as a 'catch all' node) that doesn't have any type such as Class, Literal, etc.
-        BLANK_NODE = BNode
-
-        return isinstance(node, BLANK_NODE)
-
-    # it's faster to load all subject/objects beforehand
-    def clear_cache(self):
-        self.cache = {}
-
-    def cache_edge_properties(self):
-        self.cache['node_types'] = self.cache_predicate(Ontology.TYPE)
-        self.cache['on_property'] = self.cache_predicate(Ontology.ON_PROPERTY)
-        self.cache['some_values_from'] = self.cache_predicate(
-            Ontology.SOME_VALUES_FROM)
-        self.cache['all_values_from'] = self.cache_predicate(
-            Ontology.ALL_VALUES_FROM)
-        self.cache['intersection_of'] = self.cache_predicate(
-            Ontology.INTERSECTION_OF)
-
-    def cache_node_properties(self):
-        self.cache['term_names'] = self.cache_predicate(Ontology.LABEL)
-        self.cache['descriptions'] = self.cache_predicate(Ontology.DESCRIPTION)
-        self.cache['related_synonyms'] = self.cache_predicate(
-            Ontology.EXACT_SYNONYM)
-        self.cache['exact_synonyms'] = self.cache_predicate(
-            Ontology.RELATED_SYNONYM)
-
-    def cache_predicate(self, predicate):
-        by_subject = {}
-        for subject, obj in self.graph.subject_objects(predicate=predicate):
-            by_subject.setdefault(subject, []).append(obj)
-        return by_subject
-
-    # get all values for a given property from a node
-    def get_all_property_values_from_node(self, node, collection):
-        return [str(obj) for obj in self.cache[collection].get(node, [])]
-
-    # get all nodes for a given property from a node
-    def get_all_property_nodes_from_node(self, node, collection):
-        return list(self.cache[collection].get(node, []))
+    def _write_edge(self, source, predicate, target, target_is_key=False):
+        from_key = Ontology.to_key(node_text(source))
+        # rdflib URIRef is a str subclass. Keep a plain str so schema
+        # validation accepts the predicate IRI.
+        predicate_iri = predicate if type(
+            predicate) is str else node_text(predicate)
+        if target_is_key:
+            to_key = target
+        else:
+            to_key = Ontology.to_key(node_text(target))
+        predicate_key = Ontology.to_key(predicate_iri)
+        if from_key is None or to_key is None or predicate_key is None:
+            return
+        key = f'{from_key}_{predicate_key}_{to_key}'
+        if key in self._written_edges:
+            return
+        name = self.predicate_name(predicate_iri)
+        inverse_name = {
+            'subclass': 'type of',
+            'database cross-reference': 'database cross-reference',
+            'derives from': 'derives',
+            'has part': 'part of',
+            'part of': 'has part',
+            'originate from same individual as': 'originate from same individual as',
+        }.get(name)
+        if inverse_name is None:
+            return
+        props = {
+            '_key': key,
+            '_from': 'ontology_terms/' + from_key,
+            '_to': 'ontology_terms/' + to_key,
+            'name': name,
+            'inverse_name': inverse_name,
+            'type_uri': predicate_iri,
+            'source': self.source_name(),
+            'source_url': Ontology.SOURCE_LINKS.get(self.ontology.lower()),
+            'class': self.collection_class,
+            'method': self.method,
+            'files_filesets': 'files_filesets/' + self.file_accession,
+        }
+        if self.validate:
+            self.validate_doc(props, 'edge')
+        self._written_edges.add(key)
+        if name == 'database cross-reference':
+            self._pending_xrefs.append(props)
+            return
+        self.save_props(props, True, 'edge')
