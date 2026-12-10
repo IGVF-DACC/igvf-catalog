@@ -42,7 +42,7 @@ class Ontology:
         'go': 'https://api.data.igvf.org/reference-files/IGVFFI7433WATG/@@download/IGVFFI7433WATG.owl.gz',
         'efo': 'https://api.data.igvf.org/reference-files/IGVFFI8049QQIN/@@download/IGVFFI8049QQIN.owl.gz',
         'chebi': 'https://api.data.igvf.org/reference-files/IGVFFI6667HMZF/@@download/IGVFFI6667HMZF.owl.gz',
-        'vario': 'https://api.data.igvf.org/reference-files/IGVFFI6726JWOJ/@@download/IGVFFI6726JWOJ.owl.gz',
+        'vario': 'https://api.data.igvf.org/reference-files/IGVFFI8607NAKK/@@download/IGVFFI8607NAKK.xml.gz',
         'orphanet': 'https://api.data.igvf.org/reference-files/IGVFFI4620DCPC/@@download/IGVFFI4620DCPC.owl.gz',
         'ncit': 'https://api.data.igvf.org/reference-files/IGVFFI3556AFVR/@@download/IGVFFI3556AFVR.owl.gz',
         'oba': 'https://api.data.igvf.org/reference-files/IGVFFI0656AUEU/@@download/IGVFFI0656AUEU.owl.gz',
