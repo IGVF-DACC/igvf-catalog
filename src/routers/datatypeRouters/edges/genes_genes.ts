@@ -148,7 +148,8 @@ async function findGenesGenes (input: paramsFormatType): Promise<any[]> {
   }
 
   const genesCollectionName = genesSchema.db_collection_name as string
-  const genesGenesCollectionName = genesGenesSchema.db_collection_name as string
+  // TEMP QA demo hardcode (this branch won't be merged): query the _QA collections instead.
+  const genesGenesCollectionName = genesGenesSchema.db_collection_name === 'mm_genes_mm_genes' ? 'mm_genes_mm_genes_QA' : 'genes_genes_QA'
 
   // eslint-disable-next-line @typescript-eslint/naming-convention
   const { gene_id, hgnc_id, gene_name: name, synonym } = input

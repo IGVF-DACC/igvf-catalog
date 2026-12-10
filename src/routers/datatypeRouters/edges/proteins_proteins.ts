@@ -176,6 +176,7 @@ async function proteinProteinSearch (input: paramsFormatType): Promise<any[]> {
 
   const combinedFilter = filters.filter((filter) => filter !== '').join(' AND ')
 
+  // TEMP QA demo hardcode (this branch won't be merged): query the _QA collection instead.
   const query = `
     ${(protein)
       ? `FOR protein IN ${proteinCollectionName}
@@ -187,7 +188,7 @@ async function proteinProteinSearch (input: paramsFormatType): Promise<any[]> {
         FILTER ${associatedProtein}`
       : ''}
 
-    FOR record IN proteins_proteins
+    FOR record IN proteins_proteins_QA
       FILTER ${combinedFilter}
       SORT record._key
       LIMIT ${page * limit}, ${limit}
