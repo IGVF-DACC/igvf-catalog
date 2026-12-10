@@ -157,15 +157,20 @@ class VarScore(BaseAdapter):
             return
 
         rows_by_variant_id = [(row[0], row) for row in chunk]
-        loaded_variants = bulk_check_variants_in_arangodb(
-            list({variant_id for variant_id, _ in rows_by_variant_id}),
-            check_by='_key',
-        )
 
         if self.label == 'variants':
+            loaded_variants = bulk_check_variants_in_arangodb(
+                list({variant_id for variant_id, _ in rows_by_variant_id}),
+                check_by='_key',
+            )
             self.write_missing_variants(rows_by_variant_id, loaded_variants)
             return
 
+        # Edges are written unconditionally, regardless of whether the referenced variant
+        # or genomic_element is already loaded in ArangoDB - generating and loading those
+        # files first is slow, and this adapter's own variant_genomic_element _key is
+        # already globally unique and stable, so a dangling edge is harmless to load ahead
+        # of its target nodes (ArangoDB graph edges don't enforce referential integrity).
         region_key_by_variant = {}
         skipped_unparseable_region = 0
         checked_variants = set()
@@ -178,29 +183,12 @@ class VarScore(BaseAdapter):
                 skipped_unparseable_region += 1
                 continue
             region_key_by_variant[variant_id] = region[0]
-        loaded_elements = bulk_check_genomic_elements_in_arangodb(
-            list(set(region_key_by_variant.values())))
 
-        skipped_missing_variant = 0
-        skipped_missing_element = 0
         for variant_id, row in rows_by_variant_id:
-            if variant_id not in loaded_variants:
-                skipped_missing_variant += 1
-                continue
             region_key = region_key_by_variant.get(variant_id)
             if region_key is None:
                 continue
-            if region_key not in loaded_elements:
-                skipped_missing_element += 1
-                continue
             self.write_edge(variant_id, row, region_key)
-        if skipped_missing_variant:
-            self.logger.warning(
-                f'Skipped {skipped_missing_variant} row(s) - variant not found in variants collection')
-        if skipped_missing_element:
-            self.logger.warning(
-                f'Skipped {skipped_missing_element} row(s) - genomic_element window not found in '
-                'genomic_elements collection; run and load either method\'s label=genomic_element first')
         if skipped_unparseable_region:
             self.logger.warning(
                 f'Skipped {skipped_unparseable_region} variant(s) - unable to derive a window region')

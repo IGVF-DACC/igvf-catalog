@@ -26,20 +26,6 @@ def mock_file_fileset():
         yield mock
 
 
-@pytest.fixture
-def mock_bulk_check_variants():
-    with patch('adapters.varscore_adapter.bulk_check_variants_in_arangodb') as mock:
-        mock.side_effect = lambda variant_ids, **kwargs: set(variant_ids)
-        yield mock
-
-
-@pytest.fixture
-def mock_bulk_check_genomic_elements():
-    with patch('adapters.varscore_adapter.bulk_check_genomic_elements_in_arangodb') as mock:
-        mock.side_effect = lambda keys: set(keys)
-        yield mock
-
-
 def make_adapter(label, writer, validate=True):
     return VarScore(
         filepath=VARSCORE_FIXTURE,
@@ -89,8 +75,7 @@ def test_genomic_element_nodes_already_loaded_are_not_re_emitted(mock_file_files
         'variant_window_chr11_89500_90501_GRCh38'}
 
 
-def test_edges_only_for_the_mutually_significant_pairs(
-        mock_file_fileset, mock_bulk_check_variants, mock_bulk_check_genomic_elements):
+def test_edges_only_for_the_mutually_significant_pairs(mock_file_fileset):
     writer = SpyWriter()
     make_adapter('variant_genomic_element', writer).process_file()
     docs = [json.loads(doc) for doc in writer.contents]
@@ -115,18 +100,17 @@ def test_edges_only_for_the_mutually_significant_pairs(
     assert v4_edge['biosample_term'] == 'ontology_terms/CLO_0034837'
 
 
-def test_edges_skip_variants_missing_from_arangodb(mock_file_fileset, mock_bulk_check_genomic_elements):
-    with patch('adapters.varscore_adapter.bulk_check_variants_in_arangodb', return_value=set()):
+def test_edges_are_written_without_checking_arangodb_for_variants_or_genomic_elements(mock_file_fileset):
+    with patch('adapters.varscore_adapter.bulk_check_variants_in_arangodb') as mock_variants_check, \
+            patch('adapters.varscore_adapter.bulk_check_genomic_elements_in_arangodb') as mock_elements_check:
         writer = SpyWriter()
         make_adapter('variant_genomic_element', writer).process_file()
-        assert writer.contents == []
+        docs = [json.loads(doc) for doc in writer.contents]
 
-
-def test_edges_skip_genomic_elements_missing_from_arangodb(mock_file_fileset, mock_bulk_check_variants):
-    with patch('adapters.varscore_adapter.bulk_check_genomic_elements_in_arangodb', return_value=set()):
-        writer = SpyWriter()
-        make_adapter('variant_genomic_element', writer).process_file()
-        assert writer.contents == []
+    mock_variants_check.assert_not_called()
+    mock_elements_check.assert_not_called()
+    assert {doc['_from'] for doc in docs} == {
+        f'variants/{V1}', f'variants/{V4}'}
 
 
 def test_missing_comparing_method_filepath_raises(mock_file_fileset):
