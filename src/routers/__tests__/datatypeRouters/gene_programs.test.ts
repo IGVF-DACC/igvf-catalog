@@ -73,6 +73,32 @@ it('returns regulation context and metrics with inverse relationship naming', as
   expect(query()).toContain('IS_NUMBER(record.log2FC)')
 })
 
+it('finds regulation results by perturbed_region without requiring a gene_program_id', async () => {
+  const edge = { ...context, _id: 'genes_gene_programs/regulator', gene: 'genes/ENSG1', gene_program: 'gene_programs/P1', label: 'gene program regulation', name: 'regulates', inverse_name: 'regulated by', log2FC: -0.4, genomic_elements: ['genomic_elements/promoter'] }
+  mockRows([edge])
+  expect(await call(genesGeneProgramsRouters.geneProgramsFromGenes, { perturbed_region: 'chr15:67254569-67254657' })).toEqual([edge])
+  expect(query()).toContain('LET perturbedElementIDs = (FOR element IN genomic_elements FILTER')
+  expect(query()).toContain("element.chr == 'chr15'")
+  expect(query()).toContain('record.genomic_elements ANY IN perturbedElementIDs')
+})
+
+it('finds regulation results by perturbed_region through the reverse endpoint too', async () => {
+  const edge = { ...context, _id: 'genes_gene_programs/regulator', gene: 'genes/ENSG1', gene_program: 'gene_programs/P1', label: 'gene program regulation', name: 'regulates', inverse_name: 'regulated by', log2FC: -0.4, genomic_elements: ['genomic_elements/promoter'] }
+  mockRows([edge])
+  expect(await call(genesGeneProgramsRouters.genesFromGenePrograms, { perturbed_region: 'chr15:67254569-67254657' })).toEqual([edge])
+  expect(query()).toContain('record.genomic_elements ANY IN perturbedElementIDs')
+})
+
+it('rejects a genes_gene_programs perturbed_region spanning more than 10,000 bases', async () => {
+  await expect(call(genesGeneProgramsRouters.geneProgramsFromGenes, { perturbed_region: 'chr15:0-100000' })).rejects.toThrow('must not span more than 10000 bases')
+  expect(dbModule.db.query).not.toHaveBeenCalled()
+})
+
+it('rejects genes_gene_programs queries missing both a gene identifier and perturbed_region', async () => {
+  await expect(call(genesGeneProgramsRouters.geneProgramsFromGenes, {})).rejects.toThrow('At least one gene identifier or perturbed_region is required.')
+  await expect(call(genesGeneProgramsRouters.genesFromGenePrograms, {})).rejects.toThrow('gene_program_id or perturbed_region is required.')
+})
+
 it('matches program correlations in either direction and retains null coefficients', async () => {
   const edge = { ...context, _id: 'gene_programs_gene_programs/pair', gene_program_1: 'gene_programs/P1', gene_program_2: 'gene_programs/P2', name: 'correlated with', inverse_name: 'correlated with', label: 'program-program correlation', pearson_correlation: null }
   mockRows([edge])
@@ -123,7 +149,7 @@ it.each([{ page: -1 }, { limit: 0 }, { limit: 101 }, { page: 0.5 }])('rejects in
 
 it('requires endpoint identifiers rather than scanning edge collections', async () => {
   await expect(call(genesGeneProgramsRouters.geneProgramsFromGenes, {})).rejects.toThrow('At least one gene identifier')
-  await expect(call(genesGeneProgramsRouters.genesFromGenePrograms, {})).rejects.toThrow('gene_program_id is required')
+  await expect(call(genesGeneProgramsRouters.genesFromGenePrograms, {})).rejects.toThrow('gene_program_id')
   await expect(call(geneProgramsGeneProgramsRouters.geneProgramsGenePrograms, {})).rejects.toThrow()
   await expect(call(genesGenesEdgeRouters.genesGenes, { gene_id: '' })).rejects.toThrow('At least one gene')
   expect(dbModule.db.query).not.toHaveBeenCalled()
