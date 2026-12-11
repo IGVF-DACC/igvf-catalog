@@ -64,8 +64,7 @@ def test_ontology_parses_primary_secondary_and_edges(mock_fileset, tmp_path):
         'node_primary', 'node_secondary', 'edge_primary')}
 
     Ontology(
-        filepath=str(owl_path),
-        ontology='cl',
+        filepath=f'cl={owl_path}',
         node_primary_writer=writers['node_primary'],
         node_secondary_writer=writers['node_secondary'],
         edge_primary_writer=writers['edge_primary'],
@@ -134,7 +133,7 @@ def test_ontology_writes_every_file_into_the_same_outputs(mock_fileset, tmp_path
         'node_primary', 'node_secondary', 'edge_primary')}
 
     Ontology(
-        ontology_files=[('cl', str(cl_path)), ('uberon', str(uberon_path))],
+        filepath=[f'cl={cl_path}', f'uberon={uberon_path}'],
         node_primary_writer=writers['node_primary'],
         node_secondary_writer=writers['node_secondary'],
         edge_primary_writer=writers['edge_primary'],
@@ -251,10 +250,10 @@ def test_secondary_keeps_the_more_complete_record_and_drops_primary(mock_fileset
         'node_primary', 'node_secondary', 'edge_primary')}
 
     Ontology(
-        ontology_files=[
-            ('uberon', str(early_path)),
-            ('clo', str(later_path)),
-            ('cl', str(home_path)),
+        filepath=[
+            f'uberon={early_path}',
+            f'clo={later_path}',
+            f'cl={home_path}',
         ],
         node_primary_writer=writers['node_primary'],
         node_secondary_writer=writers['node_secondary'],
@@ -320,10 +319,10 @@ def test_dbxref_is_kept_only_when_the_target_term_is_written(mock_fileset, tmp_p
         'node_primary', 'node_secondary', 'edge_primary')}
 
     Ontology(
-        ontology_files=[
-            ('mondo', str(mondo_path)),
-            ('doid', str(doid_path)),
-            ('cl', str(cl_path)),
+        filepath=[
+            f'mondo={mondo_path}',
+            f'doid={doid_path}',
+            f'cl={cl_path}',
         ],
         node_primary_writer=writers['node_primary'],
         node_secondary_writer=writers['node_secondary'],
@@ -354,8 +353,7 @@ def test_dbxref_is_kept_only_when_the_target_term_is_written(mock_fileset, tmp_p
     alone = {name: SpyWriter() for name in (
         'node_primary', 'node_secondary', 'edge_primary')}
     Ontology(
-        filepath=str(mondo_path),
-        ontology='mondo',
+        filepath=f'mondo={mondo_path}',
         node_primary_writer=alone['node_primary'],
         node_secondary_writer=alone['node_secondary'],
         edge_primary_writer=alone['edge_primary'],
@@ -378,7 +376,7 @@ def test_shared_relation_is_written_once(mock_fileset, tmp_path):
         'node_primary', 'node_secondary', 'edge_primary')}
 
     Ontology(
-        ontology_files=[('cl', str(cl_path)), ('uberon', str(uberon_path))],
+        filepath=[f'cl={cl_path}', f'uberon={uberon_path}'],
         node_primary_writer=writers['node_primary'],
         node_secondary_writer=writers['node_secondary'],
         edge_primary_writer=writers['edge_primary'],
@@ -491,7 +489,7 @@ def test_inspector_labels_definitions_classes_and_derives_from(mock_fileset, tmp
         'node_primary', 'node_secondary', 'edge_primary')}
 
     Ontology(
-        ontology_files=[('cl', str(cl_path)), ('go', str(go_path))],
+        filepath=[f'cl={cl_path}', f'go={go_path}'],
         node_primary_writer=writers['node_primary'],
         node_secondary_writer=writers['node_secondary'],
         edge_primary_writer=writers['edge_primary'],
@@ -538,12 +536,12 @@ def test_inspector_labels_definitions_classes_and_derives_from(mock_fileset, tmp
 
 
 def test_init_keeps_the_ontology_file_list():
-    ont = Ontology(filepath='IGVFFI7407XTPX.owl', ontology='uberon')
-    assert ont.ontology_files == [('uberon', 'IGVFFI7407XTPX.owl')]
+    ont = Ontology(filepath='uberon=IGVFFI7407XTPX.owl')
+    assert ont.filepaths == [('uberon', 'IGVFFI7407XTPX.owl')]
 
 
 def test_predicate_name_returns_expected_strings():
-    ont = Ontology('IGVFFI7407XTPX.owl', 'uberon')
+    ont = Ontology('uberon=IGVFFI7407XTPX.owl')
     assert ont.predicate_name(Ontology.HAS_PART) == 'has part'
     assert ont.predicate_name(Ontology.PART_OF) == 'part of'
     assert ont.predicate_name(Ontology.SUBCLASS) == 'subclass'
@@ -566,7 +564,7 @@ def test_type_uri_enum_covers_all_predicates():
         'method': None,
         'files_filesets': 'files_filesets/IGVFFI0402TNDW',
     }
-    ont = Ontology('IGVFFI1876TWNM.owl', 'cl')
+    ont = Ontology('cl=IGVFFI1876TWNM.owl')
     for predicate in (
         Ontology.SUBCLASS,
         Ontology.DB_XREF,
@@ -628,8 +626,7 @@ def test_bao_hash_iris_are_primary_terms(mock_fileset, tmp_path):
         'node_primary', 'node_secondary', 'edge_primary')}
 
     Ontology(
-        filepath=str(owl_path),
-        ontology='bao',
+        filepath=f'bao={owl_path}',
         node_primary_writer=writers['node_primary'],
         node_secondary_writer=writers['node_secondary'],
         edge_primary_writer=writers['edge_primary'],
@@ -728,8 +725,7 @@ def test_bao_vocabulary_imports_fill_primary_text(mock_fileset, _fetch, tmp_path
         'node_primary', 'node_secondary', 'edge_primary')}
 
     Ontology(
-        filepath=str(owl_path),
-        ontology='bao',
+        filepath=f'bao={owl_path}',
         node_primary_writer=writers['node_primary'],
         node_secondary_writer=writers['node_secondary'],
         edge_primary_writer=writers['edge_primary'],
@@ -794,7 +790,7 @@ def test_primary_bao_term_keeps_its_own_text(mock_fileset, tmp_path):
         'node_primary', 'node_secondary', 'edge_primary')}
 
     Ontology(
-        ontology_files=[('efo', str(efo_path)), ('bao', str(bao_path))],
+        filepath=[f'efo={efo_path}', f'bao={bao_path}'],
         node_primary_writer=writers['node_primary'],
         node_secondary_writer=writers['node_secondary'],
         edge_primary_writer=writers['edge_primary'],
@@ -867,8 +863,7 @@ def test_primary_text_comes_from_the_primary_file(mock_fileset, tmp_path):
         'node_primary', 'node_secondary', 'edge_primary')}
 
     Ontology(
-        ontology_files=[('efo', str(efo_path)),
-                        ('orphanet', str(orphanet_path))],
+        filepath=[f'efo={efo_path}', f'orphanet={orphanet_path}'],
         node_primary_writer=writers['node_primary'],
         node_secondary_writer=writers['node_secondary'],
         edge_primary_writer=writers['edge_primary'],

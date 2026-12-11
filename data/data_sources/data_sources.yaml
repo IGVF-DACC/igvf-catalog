@@ -2654,11 +2654,11 @@ Oncotree.node:
 # ontology_terms_ontology_terms/primary.jsonl.gz.
 # The order matches the IGVF portal ontology. ChEBI, VariO, and Orphanet
 # are catalog only and come after that list.
-# A single ontology still uses --filepath and --ontology and writes the same
-# three objects. Run the full command once; do not run it once per file.
+# One file is --filepath name=path. Several files repeat --filepath in this
+# order. Both write the same three objects. Run the full command once.
 Ontology:
   collection: ontology_terms
-  command: python3 data_parser.py --adapter Ontology --output-bucket igvf-catalog-parsed-collections --ontology-file uberon=~/dataset/IGVFFI9359OWFE.owl.gz --ontology-file cl=~/dataset/IGVFFI1458LIUD.owl.gz --ontology-file efo=~/dataset/IGVFFI9796VBLI.owl.gz --ontology-file mondo=~/dataset/IGVFFI7520SEBS.owl.gz --ontology-file oba=~/dataset/IGVFFI3603PAYF.owl.gz --ontology-file obi=~/dataset/IGVFFI0920IUIK.owl.gz --ontology-file clo=~/dataset/IGVFFI0354CFDI.owl.gz --ontology-file doid=~/dataset/IGVFFI1792QROL.owl.gz --ontology-file hp=~/dataset/IGVFFI7818RCTP.owl.gz --ontology-file ncit=~/dataset/IGVFFI3556AFVR.owl.gz --ontology-file pcl=~/dataset/IGVFFI4007YOJK.owl.gz --ontology-file go=~/dataset/IGVFFI3935INDJ.owl.gz --ontology-file bao=~/dataset/IGVFFI6037NJDI.owl.gz --ontology-file xco=~/dataset/IGVFFI1486NXTD.owl.gz --ontology-file chebi=~/dataset/IGVFFI7622NUAW.owl.gz --ontology-file vario=~/dataset/IGVFFI8607NAKK.xml.gz --ontology-file orphanet=~/dataset/IGVFFI4620DCPC.owl.gz
+  command: python3 data_parser.py --adapter Ontology --output-bucket igvf-catalog-parsed-collections --filepath uberon=~/dataset/IGVFFI9359OWFE.owl.gz --filepath cl=~/dataset/IGVFFI1458LIUD.owl.gz --filepath efo=~/dataset/IGVFFI9796VBLI.owl.gz --filepath mondo=~/dataset/IGVFFI7520SEBS.owl.gz --filepath oba=~/dataset/IGVFFI3603PAYF.owl.gz --filepath obi=~/dataset/IGVFFI0920IUIK.owl.gz --filepath clo=~/dataset/IGVFFI0354CFDI.owl.gz --filepath doid=~/dataset/IGVFFI1792QROL.owl.gz --filepath hp=~/dataset/IGVFFI7818RCTP.owl.gz --filepath ncit=~/dataset/IGVFFI3556AFVR.owl.gz --filepath pcl=~/dataset/IGVFFI4007YOJK.owl.gz --filepath go=~/dataset/IGVFFI3935INDJ.owl.gz --filepath bao=~/dataset/IGVFFI6037NJDI.owl.gz --filepath xco=~/dataset/IGVFFI1486NXTD.owl.gz --filepath chebi=~/dataset/IGVFFI7622NUAW.owl.gz --filepath vario=~/dataset/IGVFFI8607NAKK.xml.gz --filepath orphanet=~/dataset/IGVFFI4620DCPC.owl.gz
   datafiles:
     - https://api.data.igvf.org/reference-files/IGVFFI9359OWFE/@@download/IGVFFI9359OWFE.owl.gz # uberon
     - https://api.data.igvf.org/reference-files/IGVFFI1458LIUD/@@download/IGVFFI1458LIUD.owl.gz # cl

@@ -44,12 +44,11 @@ from schemas.registry import get_schema
 class Ontology:
     """Parse RDF/XML ontologies with pyoxigraph into three shared output files.
 
-    ``ontology_files`` is a list of ``(ontology name, filepath)`` pairs parsed
-    in that order into the same writers. A single ``filepath`` and ``ontology``
-    is the one-ontology case. A stable secondary file needs every ontology, in
-    a fixed order. Secondary terms are held until the run finishes, so a term
-    imported before its home ontology is parsed can be dropped once that home
-    record is primary.
+    ``filepath`` is ``name=path``, or a list of those values, parsed in that
+    order into the same writers. One value is one ontology. A stable secondary
+    file needs every ontology, in a fixed order. Secondary terms are held
+    until the run finishes, so a term imported before its home ontology is
+    parsed can be dropped once that home record is primary.
     """
 
     # Full-run parse order: the IGVF portal ontology order, then the
@@ -137,15 +136,12 @@ class Ontology:
     def __init__(
         self,
         filepath=None,
-        ontology=None,
         node_primary_writer: Optional[Writer] = None,
         node_secondary_writer: Optional[Writer] = None,
         edge_primary_writer: Optional[Writer] = None,
         validate=True,
-        ontology_files=None,
     ):
-        self.ontology_files = self._ontology_files(
-            filepath, ontology, ontology_files)
+        self.filepaths = self._filepaths(filepath)
         self.node_primary_writer = node_primary_writer
         self.node_secondary_writer = node_secondary_writer
         self.edge_primary_writer = edge_primary_writer
@@ -236,17 +232,27 @@ class Ontology:
         return cls.ILLEGAL_KEY_CHARS_RE.sub('_', key)
 
     @staticmethod
-    def _ontology_files(filepath, ontology, ontology_files):
-        if ontology_files is not None:
-            files = list(ontology_files)
-        elif filepath is not None and ontology is not None:
-            files = [(ontology, filepath)]
-        else:
+    def _filepaths(filepath):
+        """Turn name=path values into (ontology name, path) pairs.
+
+        One string is one file. A list is several files, in that order.
+        cl=/data/IGVFFI1458LIUD.owl.gz -> ('cl', '/data/IGVFFI1458LIUD.owl.gz')
+        """
+        if filepath is None:
             raise ValueError(
-                'Pass filepath and ontology, or ontology_files as '
-                '(ontology name, filepath) pairs')
-        if not files:
-            raise ValueError('ontology_files is empty')
+                'Pass filepath as name=path, for example '
+                'cl=/data/IGVFFI1458LIUD.owl.gz')
+        specs = [filepath] if isinstance(filepath, str) else list(filepath)
+        if not specs:
+            raise ValueError('filepath is empty')
+        files = []
+        for spec in specs:
+            name, separator, path = str(spec).partition('=')
+            if not separator or not name or not path:
+                raise ValueError(
+                    'filepath must be name=path, for example '
+                    'cl=/data/IGVFFI1458LIUD.owl.gz')
+            files.append((name, path))
         unknown = [name for name,
                    _path in files if name not in Ontology.ONTOLOGIES]
         if unknown:
@@ -265,7 +271,7 @@ class Ontology:
             stack.enter_context(self.edge_primary_writer)
 
             # The same subject, predicate, and object can be asserted by more
-            # than one ontology. Keep the first copy, in ontology_files order.
+            # than one ontology. Keep the first copy, in filepath order.
             self._edge_keys = set()
             # Primary keys are known only after every file. Secondary records
             # stay here until then, one per key.
@@ -275,7 +281,7 @@ class Ontology:
             # these edges until every term this run will write is known.
             self._pending_dbxrefs = []
 
-            for ontology, filepath in self.ontology_files:
+            for ontology, filepath in self.filepaths:
                 self.ontology = ontology
                 self.filepath = filepath
                 self.file_accession = get_file_accession(filepath)
