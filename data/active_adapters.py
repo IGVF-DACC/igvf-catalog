@@ -33,6 +33,8 @@ from adapters.AFGR_caqtl_adapter import AFGRCAQtl
 from adapters.dbNSFP_adapter import DbNSFP
 from adapters.pQTL_adapter import pQTL
 from adapters.biogrid_gene_gene_adapter import GeneGeneBiogrid
+from adapters.varscore_adapter import VarScore
+from adapters.cherimoya_adapter import Cherimoya
 from adapters.CRISPR_element_gene_ENCODE_adapter import CRISPRElementGeneENCODE
 from adapters.CRISPR_element_gene_IGVF_adapter import CRISPRElementGeneIGVF
 from adapters.CRISPR_element_element_adapter import CRISPRElementElement
@@ -72,6 +74,7 @@ ADAPTERS = [
     BlueSTARRVariantBiosample,
     CAQtl,
     CCRE,
+    Cherimoya,
     CRISPRElementElement,
     CRISPRElementGeneENCODE,
     CRISPRElementGeneIGVF,
@@ -126,6 +129,7 @@ ADAPTERS = [
     TopLD,
     VAMPAdapter,
     VariantPaintingAdapter,
+    VarScore,
 ]
 
 KEY_TO_ADAPTER = {adapter.__name__: adapter for adapter in ADAPTERS}

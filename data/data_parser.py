@@ -57,7 +57,9 @@ parser.add_argument('--phenotype_term', type=str,
 parser.add_argument('--filepath', type=str,
                     help='The path to the input file or archive.')
 parser.add_argument('--reference-filepath', type=str, nargs='+',
-                    help='Related reference input path. MPRAAdapter accepts one or more sequence-design paths. Other adapters require one path.')
+                    help='Related reference input path. MPRAAdapter accepts one or more sequence-design paths. '
+                         'VarScoreAdapter/CherimoyaAdapter use it for the experiment_id→cell type metadata TSV. '
+                         'Other adapters require one path.')
 parser.add_argument('--drug-reference-filepath', type=str,
                     help='PharmGKB chemicals TSV for drug name→ID mapping (IGVFFI2997DUKO). Required for variant_drug and variant_drug_gene.')
 parser.add_argument('--variant-reference-filepath', type=str,
@@ -66,6 +68,9 @@ parser.add_argument('--study-reference-filepath', type=str,
                     help='PharmGKB study_parameters TSV (IGVFFI1149WTCK). Required for variant_drug and variant_drug_gene.')
 parser.add_argument('--gene-reference-filepath', type=str,
                     help='PharmGKB genes TSV for symbol→Ensembl mapping (IGVFFI4821BJHQ). Required for variant_drug_gene.')
+parser.add_argument('--comparing-method-filepath', type=str,
+                    help='The other method\'s score file for the same chromosome (Cherimoya\'s for VarScoreAdapter, '
+                         'VarScore\'s for CherimoyaAdapter), used to intersect mutual significance before loading.')
 parser.add_argument('--accessions', nargs='+', type=str,
                     help='One or more ENCODE or IGVF file accessions to fetch and parse data from.')
 parser.add_argument(

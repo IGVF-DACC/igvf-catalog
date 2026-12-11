@@ -1,0 +1,616 @@
+# VarScore (ChromBPNet) and Cherimoya (CATv1) variant-effect-on-accessibility predictions.
+# https://data.igvf.org/prediction-sets/IGVFDS2374RHEK/ (VarScore) and
+# https://data.igvf.org/prediction-sets/IGVFDS8138DHCS/ (Cherimoya) - one file per chromosome
+# per method (Cherimoya covers only the 22 autosomes; VarScore also has chrX/chrY, which have
+# no Cherimoya counterpart and so are never loaded here - see variants_genomic_elements adapters
+# varscore_adapter.py/cherimoya_adapter.py for why: only the intersection of both methods' own
+# significance criteria is loaded, which requires pairing each chromosome's VarScore file with
+# that same chromosome's Cherimoya file via --comparing-method-filepath. Each method's
+# experiment_id->cell type metadata file is constant across all of that method's chromosomes
+# (--reference-filepath).
+
+## Run this (or the Cherimoya.genomic_element block below - either works, not both needed) BEFORE
+## VarScore.variant_genomic_element and Cherimoya.variant_genomic_element further down: it creates
+## the ±500bp genomic_element window node for every variant in the mutually-significant
+## intersection (deduped), which both methods' edges point at. Both adapters check ArangoDB first
+## and only emit nodes not already loaded, so running both blocks is safe but redundant - whichever
+## runs first for a given variant creates it; the other backs off.
+# Example: python3 data_parser.py --adapter VarScore --output-bucket igvf-catalog-parsed-collections --filepath ~/varscore/chr1_scores.tsv.gz --reference-filepath ~/varscore/metadata.tsv.gz --comparing-method-filepath ~/cherimoya/chr1.tsv.gz --output-bucket-key genomic_elements/varscore_cherimoya_chr1.jsonl --label genomic_element
+VarScore.genomic_element:
+  collection: genomic_elements
+  pypy3: false
+  params:
+    - label
+    - reference-filepath
+    - comparing-method-filepath
+  command: python3 data_parser.py --adapter VarScore --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --reference-filepath {metadata_datafile} --comparing-method-filepath {comparing_method_datafile} --output-bucket-key genomic_elements/varscore_cherimoya_{chr}.jsonl --label genomic_element
+  datafiles:
+    - chr1:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0745PQYS/@@download/IGVFFI0745PQYS.tsv.gz # VarScore chr1 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6321BWPI/@@download/IGVFFI6321BWPI.tsv.gz # Cherimoya chr1 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr2:
+      - https://api.data.igvf.org/tabular-files/IGVFFI8191LGRH/@@download/IGVFFI8191LGRH.tsv.gz # VarScore chr2 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI5148ZAFU/@@download/IGVFFI5148ZAFU.tsv.gz # Cherimoya chr2 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr3:
+      - https://api.data.igvf.org/tabular-files/IGVFFI3922AHIU/@@download/IGVFFI3922AHIU.tsv.gz # VarScore chr3 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI3472RWLK/@@download/IGVFFI3472RWLK.tsv.gz # Cherimoya chr3 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr4:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0571AIRR/@@download/IGVFFI0571AIRR.tsv.gz # VarScore chr4 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI2556OSVQ/@@download/IGVFFI2556OSVQ.tsv.gz # Cherimoya chr4 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr5:
+      - https://api.data.igvf.org/tabular-files/IGVFFI3128JYHS/@@download/IGVFFI3128JYHS.tsv.gz # VarScore chr5 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI9167MLDU/@@download/IGVFFI9167MLDU.tsv.gz # Cherimoya chr5 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr6:
+      - https://api.data.igvf.org/tabular-files/IGVFFI1652JHFA/@@download/IGVFFI1652JHFA.tsv.gz # VarScore chr6 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI9545VYRJ/@@download/IGVFFI9545VYRJ.tsv.gz # Cherimoya chr6 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr7:
+      - https://api.data.igvf.org/tabular-files/IGVFFI2745AQAU/@@download/IGVFFI2745AQAU.tsv.gz # VarScore chr7 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI5798UNSG/@@download/IGVFFI5798UNSG.tsv.gz # Cherimoya chr7 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr8:
+      - https://api.data.igvf.org/tabular-files/IGVFFI4615RKEO/@@download/IGVFFI4615RKEO.tsv.gz # VarScore chr8 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI3799IOLJ/@@download/IGVFFI3799IOLJ.tsv.gz # Cherimoya chr8 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr9:
+      - https://api.data.igvf.org/tabular-files/IGVFFI1443GQAM/@@download/IGVFFI1443GQAM.tsv.gz # VarScore chr9 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI8728NQEE/@@download/IGVFFI8728NQEE.tsv.gz # Cherimoya chr9 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr10:
+      - https://api.data.igvf.org/tabular-files/IGVFFI7010LEUC/@@download/IGVFFI7010LEUC.tsv.gz # VarScore chr10 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI5951QBDE/@@download/IGVFFI5951QBDE.tsv.gz # Cherimoya chr10 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr11:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0144PPVX/@@download/IGVFFI0144PPVX.tsv.gz # VarScore chr11 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1018IDTS/@@download/IGVFFI1018IDTS.tsv.gz # Cherimoya chr11 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr12:
+      - https://api.data.igvf.org/tabular-files/IGVFFI9665ZCRX/@@download/IGVFFI9665ZCRX.tsv.gz # VarScore chr12 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI7965XPSZ/@@download/IGVFFI7965XPSZ.tsv.gz # Cherimoya chr12 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr13:
+      - https://api.data.igvf.org/tabular-files/IGVFFI1919SYHQ/@@download/IGVFFI1919SYHQ.tsv.gz # VarScore chr13 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI2915JBBN/@@download/IGVFFI2915JBBN.tsv.gz # Cherimoya chr13 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr14:
+      - https://api.data.igvf.org/tabular-files/IGVFFI3818RXGQ/@@download/IGVFFI3818RXGQ.tsv.gz # VarScore chr14 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI2201DZND/@@download/IGVFFI2201DZND.tsv.gz # Cherimoya chr14 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr15:
+      - https://api.data.igvf.org/tabular-files/IGVFFI5877OMKX/@@download/IGVFFI5877OMKX.tsv.gz # VarScore chr15 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0348HLFB/@@download/IGVFFI0348HLFB.tsv.gz # Cherimoya chr15 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr16:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0553BHRT/@@download/IGVFFI0553BHRT.tsv.gz # VarScore chr16 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0248QHHY/@@download/IGVFFI0248QHHY.tsv.gz # Cherimoya chr16 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr17:
+      - https://api.data.igvf.org/tabular-files/IGVFFI9979AFQQ/@@download/IGVFFI9979AFQQ.tsv.gz # VarScore chr17 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI4143PJOZ/@@download/IGVFFI4143PJOZ.tsv.gz # Cherimoya chr17 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr18:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0661VMIG/@@download/IGVFFI0661VMIG.tsv.gz # VarScore chr18 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI9053KQAF/@@download/IGVFFI9053KQAF.tsv.gz # Cherimoya chr18 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr19:
+      - https://api.data.igvf.org/tabular-files/IGVFFI9772OUVT/@@download/IGVFFI9772OUVT.tsv.gz # VarScore chr19 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI8981DRDA/@@download/IGVFFI8981DRDA.tsv.gz # Cherimoya chr19 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr20:
+      - https://api.data.igvf.org/tabular-files/IGVFFI6676CBJU/@@download/IGVFFI6676CBJU.tsv.gz # VarScore chr20 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6531IGQJ/@@download/IGVFFI6531IGQJ.tsv.gz # Cherimoya chr20 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr21:
+      - https://api.data.igvf.org/tabular-files/IGVFFI4346AIJZ/@@download/IGVFFI4346AIJZ.tsv.gz # VarScore chr21 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI7556KRZO/@@download/IGVFFI7556KRZO.tsv.gz # Cherimoya chr21 scores (--comparing-method-filepath, for the mutual-significance intersection)
+    - chr22:
+      - https://api.data.igvf.org/tabular-files/IGVFFI5341GXVL/@@download/IGVFFI5341GXVL.tsv.gz # VarScore chr22 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath, constant across chromosomes)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0922JIKY/@@download/IGVFFI0922JIKY.tsv.gz # Cherimoya chr22 scores (--comparing-method-filepath, for the mutual-significance intersection)
+
+# Example: python3 data_parser.py --adapter Cherimoya --output-bucket igvf-catalog-parsed-collections --filepath ~/cherimoya/chr1.tsv.gz --reference-filepath ~/cherimoya/metadata.tsv.gz --comparing-method-filepath ~/varscore/chr1_scores.tsv.gz --output-bucket-key genomic_elements/varscore_cherimoya_chr1.jsonl --label genomic_element
+Cherimoya.genomic_element:
+  collection: genomic_elements
+  pypy3: false
+  params:
+    - label
+    - reference-filepath
+    - comparing-method-filepath
+  command: python3 data_parser.py --adapter Cherimoya --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --reference-filepath {metadata_datafile} --comparing-method-filepath {comparing_method_datafile} --output-bucket-key genomic_elements/varscore_cherimoya_{chr}.jsonl --label genomic_element
+  datafiles:
+    - chr1:
+      - https://api.data.igvf.org/tabular-files/IGVFFI6321BWPI/@@download/IGVFFI6321BWPI.tsv.gz # Cherimoya chr1 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0745PQYS/@@download/IGVFFI0745PQYS.tsv.gz # VarScore chr1 scores (--comparing-method-filepath)
+    - chr2:
+      - https://api.data.igvf.org/tabular-files/IGVFFI5148ZAFU/@@download/IGVFFI5148ZAFU.tsv.gz # Cherimoya chr2 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI8191LGRH/@@download/IGVFFI8191LGRH.tsv.gz # VarScore chr2 scores (--comparing-method-filepath)
+    - chr3:
+      - https://api.data.igvf.org/tabular-files/IGVFFI3472RWLK/@@download/IGVFFI3472RWLK.tsv.gz # Cherimoya chr3 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI3922AHIU/@@download/IGVFFI3922AHIU.tsv.gz # VarScore chr3 scores (--comparing-method-filepath)
+    - chr4:
+      - https://api.data.igvf.org/tabular-files/IGVFFI2556OSVQ/@@download/IGVFFI2556OSVQ.tsv.gz # Cherimoya chr4 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0571AIRR/@@download/IGVFFI0571AIRR.tsv.gz # VarScore chr4 scores (--comparing-method-filepath)
+    - chr5:
+      - https://api.data.igvf.org/tabular-files/IGVFFI9167MLDU/@@download/IGVFFI9167MLDU.tsv.gz # Cherimoya chr5 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI3128JYHS/@@download/IGVFFI3128JYHS.tsv.gz # VarScore chr5 scores (--comparing-method-filepath)
+    - chr6:
+      - https://api.data.igvf.org/tabular-files/IGVFFI9545VYRJ/@@download/IGVFFI9545VYRJ.tsv.gz # Cherimoya chr6 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1652JHFA/@@download/IGVFFI1652JHFA.tsv.gz # VarScore chr6 scores (--comparing-method-filepath)
+    - chr7:
+      - https://api.data.igvf.org/tabular-files/IGVFFI5798UNSG/@@download/IGVFFI5798UNSG.tsv.gz # Cherimoya chr7 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI2745AQAU/@@download/IGVFFI2745AQAU.tsv.gz # VarScore chr7 scores (--comparing-method-filepath)
+    - chr8:
+      - https://api.data.igvf.org/tabular-files/IGVFFI3799IOLJ/@@download/IGVFFI3799IOLJ.tsv.gz # Cherimoya chr8 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI4615RKEO/@@download/IGVFFI4615RKEO.tsv.gz # VarScore chr8 scores (--comparing-method-filepath)
+    - chr9:
+      - https://api.data.igvf.org/tabular-files/IGVFFI8728NQEE/@@download/IGVFFI8728NQEE.tsv.gz # Cherimoya chr9 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1443GQAM/@@download/IGVFFI1443GQAM.tsv.gz # VarScore chr9 scores (--comparing-method-filepath)
+    - chr10:
+      - https://api.data.igvf.org/tabular-files/IGVFFI5951QBDE/@@download/IGVFFI5951QBDE.tsv.gz # Cherimoya chr10 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI7010LEUC/@@download/IGVFFI7010LEUC.tsv.gz # VarScore chr10 scores (--comparing-method-filepath)
+    - chr11:
+      - https://api.data.igvf.org/tabular-files/IGVFFI1018IDTS/@@download/IGVFFI1018IDTS.tsv.gz # Cherimoya chr11 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0144PPVX/@@download/IGVFFI0144PPVX.tsv.gz # VarScore chr11 scores (--comparing-method-filepath)
+    - chr12:
+      - https://api.data.igvf.org/tabular-files/IGVFFI7965XPSZ/@@download/IGVFFI7965XPSZ.tsv.gz # Cherimoya chr12 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI9665ZCRX/@@download/IGVFFI9665ZCRX.tsv.gz # VarScore chr12 scores (--comparing-method-filepath)
+    - chr13:
+      - https://api.data.igvf.org/tabular-files/IGVFFI2915JBBN/@@download/IGVFFI2915JBBN.tsv.gz # Cherimoya chr13 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1919SYHQ/@@download/IGVFFI1919SYHQ.tsv.gz # VarScore chr13 scores (--comparing-method-filepath)
+    - chr14:
+      - https://api.data.igvf.org/tabular-files/IGVFFI2201DZND/@@download/IGVFFI2201DZND.tsv.gz # Cherimoya chr14 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI3818RXGQ/@@download/IGVFFI3818RXGQ.tsv.gz # VarScore chr14 scores (--comparing-method-filepath)
+    - chr15:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0348HLFB/@@download/IGVFFI0348HLFB.tsv.gz # Cherimoya chr15 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI5877OMKX/@@download/IGVFFI5877OMKX.tsv.gz # VarScore chr15 scores (--comparing-method-filepath)
+    - chr16:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0248QHHY/@@download/IGVFFI0248QHHY.tsv.gz # Cherimoya chr16 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0553BHRT/@@download/IGVFFI0553BHRT.tsv.gz # VarScore chr16 scores (--comparing-method-filepath)
+    - chr17:
+      - https://api.data.igvf.org/tabular-files/IGVFFI4143PJOZ/@@download/IGVFFI4143PJOZ.tsv.gz # Cherimoya chr17 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI9979AFQQ/@@download/IGVFFI9979AFQQ.tsv.gz # VarScore chr17 scores (--comparing-method-filepath)
+    - chr18:
+      - https://api.data.igvf.org/tabular-files/IGVFFI9053KQAF/@@download/IGVFFI9053KQAF.tsv.gz # Cherimoya chr18 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0661VMIG/@@download/IGVFFI0661VMIG.tsv.gz # VarScore chr18 scores (--comparing-method-filepath)
+    - chr19:
+      - https://api.data.igvf.org/tabular-files/IGVFFI8981DRDA/@@download/IGVFFI8981DRDA.tsv.gz # Cherimoya chr19 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI9772OUVT/@@download/IGVFFI9772OUVT.tsv.gz # VarScore chr19 scores (--comparing-method-filepath)
+    - chr20:
+      - https://api.data.igvf.org/tabular-files/IGVFFI6531IGQJ/@@download/IGVFFI6531IGQJ.tsv.gz # Cherimoya chr20 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6676CBJU/@@download/IGVFFI6676CBJU.tsv.gz # VarScore chr20 scores (--comparing-method-filepath)
+    - chr21:
+      - https://api.data.igvf.org/tabular-files/IGVFFI7556KRZO/@@download/IGVFFI7556KRZO.tsv.gz # Cherimoya chr21 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI4346AIJZ/@@download/IGVFFI4346AIJZ.tsv.gz # VarScore chr21 scores (--comparing-method-filepath)
+    - chr22:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0922JIKY/@@download/IGVFFI0922JIKY.tsv.gz # Cherimoya chr22 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI5341GXVL/@@download/IGVFFI5341GXVL.tsv.gz # VarScore chr22 scores (--comparing-method-filepath)
+
+## Run this BEFORE VarScore.variant_genomic_element below: it loads any variant referenced by
+## the mutually-significant intersection that isn't already in the variants collection, so the
+## variants_genomic_elements edges created next don't end up with a dangling _from reference.
+# Example: python3 data_parser.py --adapter VarScore --label variants --output-bucket igvf-catalog-parsed-collections --filepath ~/varscore/chr1_scores.tsv.gz --reference-filepath ~/varscore/metadata.tsv.gz --comparing-method-filepath ~/cherimoya/chr1.tsv.gz --output-bucket-key variants/varscore_chr1.jsonl
+VarScore.variants:
+  collection: variants
+  pypy3: false
+  params:
+    - label
+    - reference-filepath
+    - comparing-method-filepath
+  command: python3 data_parser.py --adapter VarScore --label variants --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --reference-filepath {metadata_datafile} --comparing-method-filepath {comparing_method_datafile} --output-bucket-key variants/varscore_{chr}.jsonl
+  datafiles:
+    - chr1:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0745PQYS/@@download/IGVFFI0745PQYS.tsv.gz # VarScore chr1 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6321BWPI/@@download/IGVFFI6321BWPI.tsv.gz # Cherimoya chr1 scores (--comparing-method-filepath)
+    - chr2:
+      - https://api.data.igvf.org/tabular-files/IGVFFI8191LGRH/@@download/IGVFFI8191LGRH.tsv.gz # VarScore chr2 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI5148ZAFU/@@download/IGVFFI5148ZAFU.tsv.gz # Cherimoya chr2 scores (--comparing-method-filepath)
+    - chr3:
+      - https://api.data.igvf.org/tabular-files/IGVFFI3922AHIU/@@download/IGVFFI3922AHIU.tsv.gz # VarScore chr3 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI3472RWLK/@@download/IGVFFI3472RWLK.tsv.gz # Cherimoya chr3 scores (--comparing-method-filepath)
+    - chr4:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0571AIRR/@@download/IGVFFI0571AIRR.tsv.gz # VarScore chr4 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI2556OSVQ/@@download/IGVFFI2556OSVQ.tsv.gz # Cherimoya chr4 scores (--comparing-method-filepath)
+    - chr5:
+      - https://api.data.igvf.org/tabular-files/IGVFFI3128JYHS/@@download/IGVFFI3128JYHS.tsv.gz # VarScore chr5 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI9167MLDU/@@download/IGVFFI9167MLDU.tsv.gz # Cherimoya chr5 scores (--comparing-method-filepath)
+    - chr6:
+      - https://api.data.igvf.org/tabular-files/IGVFFI1652JHFA/@@download/IGVFFI1652JHFA.tsv.gz # VarScore chr6 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI9545VYRJ/@@download/IGVFFI9545VYRJ.tsv.gz # Cherimoya chr6 scores (--comparing-method-filepath)
+    - chr7:
+      - https://api.data.igvf.org/tabular-files/IGVFFI2745AQAU/@@download/IGVFFI2745AQAU.tsv.gz # VarScore chr7 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI5798UNSG/@@download/IGVFFI5798UNSG.tsv.gz # Cherimoya chr7 scores (--comparing-method-filepath)
+    - chr8:
+      - https://api.data.igvf.org/tabular-files/IGVFFI4615RKEO/@@download/IGVFFI4615RKEO.tsv.gz # VarScore chr8 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI3799IOLJ/@@download/IGVFFI3799IOLJ.tsv.gz # Cherimoya chr8 scores (--comparing-method-filepath)
+    - chr9:
+      - https://api.data.igvf.org/tabular-files/IGVFFI1443GQAM/@@download/IGVFFI1443GQAM.tsv.gz # VarScore chr9 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI8728NQEE/@@download/IGVFFI8728NQEE.tsv.gz # Cherimoya chr9 scores (--comparing-method-filepath)
+    - chr10:
+      - https://api.data.igvf.org/tabular-files/IGVFFI7010LEUC/@@download/IGVFFI7010LEUC.tsv.gz # VarScore chr10 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI5951QBDE/@@download/IGVFFI5951QBDE.tsv.gz # Cherimoya chr10 scores (--comparing-method-filepath)
+    - chr11:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0144PPVX/@@download/IGVFFI0144PPVX.tsv.gz # VarScore chr11 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1018IDTS/@@download/IGVFFI1018IDTS.tsv.gz # Cherimoya chr11 scores (--comparing-method-filepath)
+    - chr12:
+      - https://api.data.igvf.org/tabular-files/IGVFFI9665ZCRX/@@download/IGVFFI9665ZCRX.tsv.gz # VarScore chr12 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI7965XPSZ/@@download/IGVFFI7965XPSZ.tsv.gz # Cherimoya chr12 scores (--comparing-method-filepath)
+    - chr13:
+      - https://api.data.igvf.org/tabular-files/IGVFFI1919SYHQ/@@download/IGVFFI1919SYHQ.tsv.gz # VarScore chr13 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI2915JBBN/@@download/IGVFFI2915JBBN.tsv.gz # Cherimoya chr13 scores (--comparing-method-filepath)
+    - chr14:
+      - https://api.data.igvf.org/tabular-files/IGVFFI3818RXGQ/@@download/IGVFFI3818RXGQ.tsv.gz # VarScore chr14 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI2201DZND/@@download/IGVFFI2201DZND.tsv.gz # Cherimoya chr14 scores (--comparing-method-filepath)
+    - chr15:
+      - https://api.data.igvf.org/tabular-files/IGVFFI5877OMKX/@@download/IGVFFI5877OMKX.tsv.gz # VarScore chr15 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0348HLFB/@@download/IGVFFI0348HLFB.tsv.gz # Cherimoya chr15 scores (--comparing-method-filepath)
+    - chr16:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0553BHRT/@@download/IGVFFI0553BHRT.tsv.gz # VarScore chr16 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0248QHHY/@@download/IGVFFI0248QHHY.tsv.gz # Cherimoya chr16 scores (--comparing-method-filepath)
+    - chr17:
+      - https://api.data.igvf.org/tabular-files/IGVFFI9979AFQQ/@@download/IGVFFI9979AFQQ.tsv.gz # VarScore chr17 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI4143PJOZ/@@download/IGVFFI4143PJOZ.tsv.gz # Cherimoya chr17 scores (--comparing-method-filepath)
+    - chr18:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0661VMIG/@@download/IGVFFI0661VMIG.tsv.gz # VarScore chr18 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI9053KQAF/@@download/IGVFFI9053KQAF.tsv.gz # Cherimoya chr18 scores (--comparing-method-filepath)
+    - chr19:
+      - https://api.data.igvf.org/tabular-files/IGVFFI9772OUVT/@@download/IGVFFI9772OUVT.tsv.gz # VarScore chr19 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI8981DRDA/@@download/IGVFFI8981DRDA.tsv.gz # Cherimoya chr19 scores (--comparing-method-filepath)
+    - chr20:
+      - https://api.data.igvf.org/tabular-files/IGVFFI6676CBJU/@@download/IGVFFI6676CBJU.tsv.gz # VarScore chr20 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6531IGQJ/@@download/IGVFFI6531IGQJ.tsv.gz # Cherimoya chr20 scores (--comparing-method-filepath)
+    - chr21:
+      - https://api.data.igvf.org/tabular-files/IGVFFI4346AIJZ/@@download/IGVFFI4346AIJZ.tsv.gz # VarScore chr21 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI7556KRZO/@@download/IGVFFI7556KRZO.tsv.gz # Cherimoya chr21 scores (--comparing-method-filepath)
+    - chr22:
+      - https://api.data.igvf.org/tabular-files/IGVFFI5341GXVL/@@download/IGVFFI5341GXVL.tsv.gz # VarScore chr22 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0922JIKY/@@download/IGVFFI0922JIKY.tsv.gz # Cherimoya chr22 scores (--comparing-method-filepath)
+
+# Example: python3 data_parser.py --adapter VarScore --label variant_genomic_element --output-bucket igvf-catalog-parsed-collections --filepath ~/varscore/chr1_scores.tsv.gz --reference-filepath ~/varscore/metadata.tsv.gz --comparing-method-filepath ~/cherimoya/chr1.tsv.gz --output-bucket-key variants_genomic_elements/varscore_chr1.jsonl --label variant_genomic_element
+VarScore.variant_genomic_element:
+  collection: variants_genomic_elements
+  pypy3: false
+  params:
+    - label
+    - reference-filepath
+    - comparing-method-filepath
+  command: python3 data_parser.py --adapter VarScore --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --reference-filepath {metadata_datafile} --comparing-method-filepath {comparing_method_datafile} --output-bucket-key variants_genomic_elements/varscore_{chr}.jsonl --label variant_genomic_element
+  datafiles:
+    - chr1:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0745PQYS/@@download/IGVFFI0745PQYS.tsv.gz # VarScore chr1 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6321BWPI/@@download/IGVFFI6321BWPI.tsv.gz # Cherimoya chr1 scores (--comparing-method-filepath)
+    - chr2:
+      - https://api.data.igvf.org/tabular-files/IGVFFI8191LGRH/@@download/IGVFFI8191LGRH.tsv.gz # VarScore chr2 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI5148ZAFU/@@download/IGVFFI5148ZAFU.tsv.gz # Cherimoya chr2 scores (--comparing-method-filepath)
+    - chr3:
+      - https://api.data.igvf.org/tabular-files/IGVFFI3922AHIU/@@download/IGVFFI3922AHIU.tsv.gz # VarScore chr3 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI3472RWLK/@@download/IGVFFI3472RWLK.tsv.gz # Cherimoya chr3 scores (--comparing-method-filepath)
+    - chr4:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0571AIRR/@@download/IGVFFI0571AIRR.tsv.gz # VarScore chr4 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI2556OSVQ/@@download/IGVFFI2556OSVQ.tsv.gz # Cherimoya chr4 scores (--comparing-method-filepath)
+    - chr5:
+      - https://api.data.igvf.org/tabular-files/IGVFFI3128JYHS/@@download/IGVFFI3128JYHS.tsv.gz # VarScore chr5 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI9167MLDU/@@download/IGVFFI9167MLDU.tsv.gz # Cherimoya chr5 scores (--comparing-method-filepath)
+    - chr6:
+      - https://api.data.igvf.org/tabular-files/IGVFFI1652JHFA/@@download/IGVFFI1652JHFA.tsv.gz # VarScore chr6 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI9545VYRJ/@@download/IGVFFI9545VYRJ.tsv.gz # Cherimoya chr6 scores (--comparing-method-filepath)
+    - chr7:
+      - https://api.data.igvf.org/tabular-files/IGVFFI2745AQAU/@@download/IGVFFI2745AQAU.tsv.gz # VarScore chr7 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI5798UNSG/@@download/IGVFFI5798UNSG.tsv.gz # Cherimoya chr7 scores (--comparing-method-filepath)
+    - chr8:
+      - https://api.data.igvf.org/tabular-files/IGVFFI4615RKEO/@@download/IGVFFI4615RKEO.tsv.gz # VarScore chr8 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI3799IOLJ/@@download/IGVFFI3799IOLJ.tsv.gz # Cherimoya chr8 scores (--comparing-method-filepath)
+    - chr9:
+      - https://api.data.igvf.org/tabular-files/IGVFFI1443GQAM/@@download/IGVFFI1443GQAM.tsv.gz # VarScore chr9 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI8728NQEE/@@download/IGVFFI8728NQEE.tsv.gz # Cherimoya chr9 scores (--comparing-method-filepath)
+    - chr10:
+      - https://api.data.igvf.org/tabular-files/IGVFFI7010LEUC/@@download/IGVFFI7010LEUC.tsv.gz # VarScore chr10 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI5951QBDE/@@download/IGVFFI5951QBDE.tsv.gz # Cherimoya chr10 scores (--comparing-method-filepath)
+    - chr11:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0144PPVX/@@download/IGVFFI0144PPVX.tsv.gz # VarScore chr11 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1018IDTS/@@download/IGVFFI1018IDTS.tsv.gz # Cherimoya chr11 scores (--comparing-method-filepath)
+    - chr12:
+      - https://api.data.igvf.org/tabular-files/IGVFFI9665ZCRX/@@download/IGVFFI9665ZCRX.tsv.gz # VarScore chr12 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI7965XPSZ/@@download/IGVFFI7965XPSZ.tsv.gz # Cherimoya chr12 scores (--comparing-method-filepath)
+    - chr13:
+      - https://api.data.igvf.org/tabular-files/IGVFFI1919SYHQ/@@download/IGVFFI1919SYHQ.tsv.gz # VarScore chr13 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI2915JBBN/@@download/IGVFFI2915JBBN.tsv.gz # Cherimoya chr13 scores (--comparing-method-filepath)
+    - chr14:
+      - https://api.data.igvf.org/tabular-files/IGVFFI3818RXGQ/@@download/IGVFFI3818RXGQ.tsv.gz # VarScore chr14 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI2201DZND/@@download/IGVFFI2201DZND.tsv.gz # Cherimoya chr14 scores (--comparing-method-filepath)
+    - chr15:
+      - https://api.data.igvf.org/tabular-files/IGVFFI5877OMKX/@@download/IGVFFI5877OMKX.tsv.gz # VarScore chr15 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0348HLFB/@@download/IGVFFI0348HLFB.tsv.gz # Cherimoya chr15 scores (--comparing-method-filepath)
+    - chr16:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0553BHRT/@@download/IGVFFI0553BHRT.tsv.gz # VarScore chr16 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0248QHHY/@@download/IGVFFI0248QHHY.tsv.gz # Cherimoya chr16 scores (--comparing-method-filepath)
+    - chr17:
+      - https://api.data.igvf.org/tabular-files/IGVFFI9979AFQQ/@@download/IGVFFI9979AFQQ.tsv.gz # VarScore chr17 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI4143PJOZ/@@download/IGVFFI4143PJOZ.tsv.gz # Cherimoya chr17 scores (--comparing-method-filepath)
+    - chr18:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0661VMIG/@@download/IGVFFI0661VMIG.tsv.gz # VarScore chr18 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI9053KQAF/@@download/IGVFFI9053KQAF.tsv.gz # Cherimoya chr18 scores (--comparing-method-filepath)
+    - chr19:
+      - https://api.data.igvf.org/tabular-files/IGVFFI9772OUVT/@@download/IGVFFI9772OUVT.tsv.gz # VarScore chr19 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI8981DRDA/@@download/IGVFFI8981DRDA.tsv.gz # Cherimoya chr19 scores (--comparing-method-filepath)
+    - chr20:
+      - https://api.data.igvf.org/tabular-files/IGVFFI6676CBJU/@@download/IGVFFI6676CBJU.tsv.gz # VarScore chr20 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6531IGQJ/@@download/IGVFFI6531IGQJ.tsv.gz # Cherimoya chr20 scores (--comparing-method-filepath)
+    - chr21:
+      - https://api.data.igvf.org/tabular-files/IGVFFI4346AIJZ/@@download/IGVFFI4346AIJZ.tsv.gz # VarScore chr21 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI7556KRZO/@@download/IGVFFI7556KRZO.tsv.gz # Cherimoya chr21 scores (--comparing-method-filepath)
+    - chr22:
+      - https://api.data.igvf.org/tabular-files/IGVFFI5341GXVL/@@download/IGVFFI5341GXVL.tsv.gz # VarScore chr22 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6242EHQO/@@download/IGVFFI6242EHQO.tsv.gz # VarScore experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0922JIKY/@@download/IGVFFI0922JIKY.tsv.gz # Cherimoya chr22 scores (--comparing-method-filepath)
+
+## Run this BEFORE Cherimoya.variant_genomic_element below: it loads any variant referenced by
+## the mutually-significant intersection that isn't already in the variants collection, so the
+## variants_genomic_elements edges created next don't end up with a dangling _from reference.
+# Example: python3 data_parser.py --adapter Cherimoya --label variants --output-bucket igvf-catalog-parsed-collections --filepath ~/cherimoya/chr1.tsv.gz --reference-filepath ~/cherimoya/metadata.tsv.gz --comparing-method-filepath ~/varscore/chr1_scores.tsv.gz --output-bucket-key variants/cherimoya_chr1.jsonl
+Cherimoya.variants:
+  collection: variants
+  pypy3: false
+  params:
+    - label
+    - reference-filepath
+    - comparing-method-filepath
+  command: python3 data_parser.py --adapter Cherimoya --label variants --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --reference-filepath {metadata_datafile} --comparing-method-filepath {comparing_method_datafile} --output-bucket-key variants/cherimoya_{chr}.jsonl
+  datafiles:
+    - chr1:
+      - https://api.data.igvf.org/tabular-files/IGVFFI6321BWPI/@@download/IGVFFI6321BWPI.tsv.gz # Cherimoya chr1 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0745PQYS/@@download/IGVFFI0745PQYS.tsv.gz # VarScore chr1 scores (--comparing-method-filepath)
+    - chr2:
+      - https://api.data.igvf.org/tabular-files/IGVFFI5148ZAFU/@@download/IGVFFI5148ZAFU.tsv.gz # Cherimoya chr2 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI8191LGRH/@@download/IGVFFI8191LGRH.tsv.gz # VarScore chr2 scores (--comparing-method-filepath)
+    - chr3:
+      - https://api.data.igvf.org/tabular-files/IGVFFI3472RWLK/@@download/IGVFFI3472RWLK.tsv.gz # Cherimoya chr3 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI3922AHIU/@@download/IGVFFI3922AHIU.tsv.gz # VarScore chr3 scores (--comparing-method-filepath)
+    - chr4:
+      - https://api.data.igvf.org/tabular-files/IGVFFI2556OSVQ/@@download/IGVFFI2556OSVQ.tsv.gz # Cherimoya chr4 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0571AIRR/@@download/IGVFFI0571AIRR.tsv.gz # VarScore chr4 scores (--comparing-method-filepath)
+    - chr5:
+      - https://api.data.igvf.org/tabular-files/IGVFFI9167MLDU/@@download/IGVFFI9167MLDU.tsv.gz # Cherimoya chr5 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI3128JYHS/@@download/IGVFFI3128JYHS.tsv.gz # VarScore chr5 scores (--comparing-method-filepath)
+    - chr6:
+      - https://api.data.igvf.org/tabular-files/IGVFFI9545VYRJ/@@download/IGVFFI9545VYRJ.tsv.gz # Cherimoya chr6 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1652JHFA/@@download/IGVFFI1652JHFA.tsv.gz # VarScore chr6 scores (--comparing-method-filepath)
+    - chr7:
+      - https://api.data.igvf.org/tabular-files/IGVFFI5798UNSG/@@download/IGVFFI5798UNSG.tsv.gz # Cherimoya chr7 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI2745AQAU/@@download/IGVFFI2745AQAU.tsv.gz # VarScore chr7 scores (--comparing-method-filepath)
+    - chr8:
+      - https://api.data.igvf.org/tabular-files/IGVFFI3799IOLJ/@@download/IGVFFI3799IOLJ.tsv.gz # Cherimoya chr8 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI4615RKEO/@@download/IGVFFI4615RKEO.tsv.gz # VarScore chr8 scores (--comparing-method-filepath)
+    - chr9:
+      - https://api.data.igvf.org/tabular-files/IGVFFI8728NQEE/@@download/IGVFFI8728NQEE.tsv.gz # Cherimoya chr9 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1443GQAM/@@download/IGVFFI1443GQAM.tsv.gz # VarScore chr9 scores (--comparing-method-filepath)
+    - chr10:
+      - https://api.data.igvf.org/tabular-files/IGVFFI5951QBDE/@@download/IGVFFI5951QBDE.tsv.gz # Cherimoya chr10 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI7010LEUC/@@download/IGVFFI7010LEUC.tsv.gz # VarScore chr10 scores (--comparing-method-filepath)
+    - chr11:
+      - https://api.data.igvf.org/tabular-files/IGVFFI1018IDTS/@@download/IGVFFI1018IDTS.tsv.gz # Cherimoya chr11 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0144PPVX/@@download/IGVFFI0144PPVX.tsv.gz # VarScore chr11 scores (--comparing-method-filepath)
+    - chr12:
+      - https://api.data.igvf.org/tabular-files/IGVFFI7965XPSZ/@@download/IGVFFI7965XPSZ.tsv.gz # Cherimoya chr12 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI9665ZCRX/@@download/IGVFFI9665ZCRX.tsv.gz # VarScore chr12 scores (--comparing-method-filepath)
+    - chr13:
+      - https://api.data.igvf.org/tabular-files/IGVFFI2915JBBN/@@download/IGVFFI2915JBBN.tsv.gz # Cherimoya chr13 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1919SYHQ/@@download/IGVFFI1919SYHQ.tsv.gz # VarScore chr13 scores (--comparing-method-filepath)
+    - chr14:
+      - https://api.data.igvf.org/tabular-files/IGVFFI2201DZND/@@download/IGVFFI2201DZND.tsv.gz # Cherimoya chr14 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI3818RXGQ/@@download/IGVFFI3818RXGQ.tsv.gz # VarScore chr14 scores (--comparing-method-filepath)
+    - chr15:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0348HLFB/@@download/IGVFFI0348HLFB.tsv.gz # Cherimoya chr15 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI5877OMKX/@@download/IGVFFI5877OMKX.tsv.gz # VarScore chr15 scores (--comparing-method-filepath)
+    - chr16:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0248QHHY/@@download/IGVFFI0248QHHY.tsv.gz # Cherimoya chr16 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0553BHRT/@@download/IGVFFI0553BHRT.tsv.gz # VarScore chr16 scores (--comparing-method-filepath)
+    - chr17:
+      - https://api.data.igvf.org/tabular-files/IGVFFI4143PJOZ/@@download/IGVFFI4143PJOZ.tsv.gz # Cherimoya chr17 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI9979AFQQ/@@download/IGVFFI9979AFQQ.tsv.gz # VarScore chr17 scores (--comparing-method-filepath)
+    - chr18:
+      - https://api.data.igvf.org/tabular-files/IGVFFI9053KQAF/@@download/IGVFFI9053KQAF.tsv.gz # Cherimoya chr18 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0661VMIG/@@download/IGVFFI0661VMIG.tsv.gz # VarScore chr18 scores (--comparing-method-filepath)
+    - chr19:
+      - https://api.data.igvf.org/tabular-files/IGVFFI8981DRDA/@@download/IGVFFI8981DRDA.tsv.gz # Cherimoya chr19 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI9772OUVT/@@download/IGVFFI9772OUVT.tsv.gz # VarScore chr19 scores (--comparing-method-filepath)
+    - chr20:
+      - https://api.data.igvf.org/tabular-files/IGVFFI6531IGQJ/@@download/IGVFFI6531IGQJ.tsv.gz # Cherimoya chr20 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6676CBJU/@@download/IGVFFI6676CBJU.tsv.gz # VarScore chr20 scores (--comparing-method-filepath)
+    - chr21:
+      - https://api.data.igvf.org/tabular-files/IGVFFI7556KRZO/@@download/IGVFFI7556KRZO.tsv.gz # Cherimoya chr21 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI4346AIJZ/@@download/IGVFFI4346AIJZ.tsv.gz # VarScore chr21 scores (--comparing-method-filepath)
+    - chr22:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0922JIKY/@@download/IGVFFI0922JIKY.tsv.gz # Cherimoya chr22 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI5341GXVL/@@download/IGVFFI5341GXVL.tsv.gz # VarScore chr22 scores (--comparing-method-filepath)
+
+# Example: python3 data_parser.py --adapter Cherimoya --label variant_genomic_element --output-bucket igvf-catalog-parsed-collections --filepath ~/cherimoya/chr1.tsv.gz --reference-filepath ~/cherimoya/metadata.tsv.gz --comparing-method-filepath ~/varscore/chr1_scores.tsv.gz --output-bucket-key variants_genomic_elements/cherimoya_chr1.jsonl --label variant_genomic_element
+Cherimoya.variant_genomic_element:
+  collection: variants_genomic_elements
+  pypy3: false
+  params:
+    - label
+    - reference-filepath
+    - comparing-method-filepath
+  command: python3 data_parser.py --adapter Cherimoya --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --reference-filepath {metadata_datafile} --comparing-method-filepath {comparing_method_datafile} --output-bucket-key variants_genomic_elements/cherimoya_{chr}.jsonl --label variant_genomic_element
+  datafiles:
+    - chr1:
+      - https://api.data.igvf.org/tabular-files/IGVFFI6321BWPI/@@download/IGVFFI6321BWPI.tsv.gz # Cherimoya chr1 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0745PQYS/@@download/IGVFFI0745PQYS.tsv.gz # VarScore chr1 scores (--comparing-method-filepath)
+    - chr2:
+      - https://api.data.igvf.org/tabular-files/IGVFFI5148ZAFU/@@download/IGVFFI5148ZAFU.tsv.gz # Cherimoya chr2 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI8191LGRH/@@download/IGVFFI8191LGRH.tsv.gz # VarScore chr2 scores (--comparing-method-filepath)
+    - chr3:
+      - https://api.data.igvf.org/tabular-files/IGVFFI3472RWLK/@@download/IGVFFI3472RWLK.tsv.gz # Cherimoya chr3 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI3922AHIU/@@download/IGVFFI3922AHIU.tsv.gz # VarScore chr3 scores (--comparing-method-filepath)
+    - chr4:
+      - https://api.data.igvf.org/tabular-files/IGVFFI2556OSVQ/@@download/IGVFFI2556OSVQ.tsv.gz # Cherimoya chr4 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0571AIRR/@@download/IGVFFI0571AIRR.tsv.gz # VarScore chr4 scores (--comparing-method-filepath)
+    - chr5:
+      - https://api.data.igvf.org/tabular-files/IGVFFI9167MLDU/@@download/IGVFFI9167MLDU.tsv.gz # Cherimoya chr5 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI3128JYHS/@@download/IGVFFI3128JYHS.tsv.gz # VarScore chr5 scores (--comparing-method-filepath)
+    - chr6:
+      - https://api.data.igvf.org/tabular-files/IGVFFI9545VYRJ/@@download/IGVFFI9545VYRJ.tsv.gz # Cherimoya chr6 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1652JHFA/@@download/IGVFFI1652JHFA.tsv.gz # VarScore chr6 scores (--comparing-method-filepath)
+    - chr7:
+      - https://api.data.igvf.org/tabular-files/IGVFFI5798UNSG/@@download/IGVFFI5798UNSG.tsv.gz # Cherimoya chr7 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI2745AQAU/@@download/IGVFFI2745AQAU.tsv.gz # VarScore chr7 scores (--comparing-method-filepath)
+    - chr8:
+      - https://api.data.igvf.org/tabular-files/IGVFFI3799IOLJ/@@download/IGVFFI3799IOLJ.tsv.gz # Cherimoya chr8 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI4615RKEO/@@download/IGVFFI4615RKEO.tsv.gz # VarScore chr8 scores (--comparing-method-filepath)
+    - chr9:
+      - https://api.data.igvf.org/tabular-files/IGVFFI8728NQEE/@@download/IGVFFI8728NQEE.tsv.gz # Cherimoya chr9 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1443GQAM/@@download/IGVFFI1443GQAM.tsv.gz # VarScore chr9 scores (--comparing-method-filepath)
+    - chr10:
+      - https://api.data.igvf.org/tabular-files/IGVFFI5951QBDE/@@download/IGVFFI5951QBDE.tsv.gz # Cherimoya chr10 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI7010LEUC/@@download/IGVFFI7010LEUC.tsv.gz # VarScore chr10 scores (--comparing-method-filepath)
+    - chr11:
+      - https://api.data.igvf.org/tabular-files/IGVFFI1018IDTS/@@download/IGVFFI1018IDTS.tsv.gz # Cherimoya chr11 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0144PPVX/@@download/IGVFFI0144PPVX.tsv.gz # VarScore chr11 scores (--comparing-method-filepath)
+    - chr12:
+      - https://api.data.igvf.org/tabular-files/IGVFFI7965XPSZ/@@download/IGVFFI7965XPSZ.tsv.gz # Cherimoya chr12 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI9665ZCRX/@@download/IGVFFI9665ZCRX.tsv.gz # VarScore chr12 scores (--comparing-method-filepath)
+    - chr13:
+      - https://api.data.igvf.org/tabular-files/IGVFFI2915JBBN/@@download/IGVFFI2915JBBN.tsv.gz # Cherimoya chr13 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1919SYHQ/@@download/IGVFFI1919SYHQ.tsv.gz # VarScore chr13 scores (--comparing-method-filepath)
+    - chr14:
+      - https://api.data.igvf.org/tabular-files/IGVFFI2201DZND/@@download/IGVFFI2201DZND.tsv.gz # Cherimoya chr14 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI3818RXGQ/@@download/IGVFFI3818RXGQ.tsv.gz # VarScore chr14 scores (--comparing-method-filepath)
+    - chr15:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0348HLFB/@@download/IGVFFI0348HLFB.tsv.gz # Cherimoya chr15 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI5877OMKX/@@download/IGVFFI5877OMKX.tsv.gz # VarScore chr15 scores (--comparing-method-filepath)
+    - chr16:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0248QHHY/@@download/IGVFFI0248QHHY.tsv.gz # Cherimoya chr16 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0553BHRT/@@download/IGVFFI0553BHRT.tsv.gz # VarScore chr16 scores (--comparing-method-filepath)
+    - chr17:
+      - https://api.data.igvf.org/tabular-files/IGVFFI4143PJOZ/@@download/IGVFFI4143PJOZ.tsv.gz # Cherimoya chr17 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI9979AFQQ/@@download/IGVFFI9979AFQQ.tsv.gz # VarScore chr17 scores (--comparing-method-filepath)
+    - chr18:
+      - https://api.data.igvf.org/tabular-files/IGVFFI9053KQAF/@@download/IGVFFI9053KQAF.tsv.gz # Cherimoya chr18 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI0661VMIG/@@download/IGVFFI0661VMIG.tsv.gz # VarScore chr18 scores (--comparing-method-filepath)
+    - chr19:
+      - https://api.data.igvf.org/tabular-files/IGVFFI8981DRDA/@@download/IGVFFI8981DRDA.tsv.gz # Cherimoya chr19 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI9772OUVT/@@download/IGVFFI9772OUVT.tsv.gz # VarScore chr19 scores (--comparing-method-filepath)
+    - chr20:
+      - https://api.data.igvf.org/tabular-files/IGVFFI6531IGQJ/@@download/IGVFFI6531IGQJ.tsv.gz # Cherimoya chr20 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI6676CBJU/@@download/IGVFFI6676CBJU.tsv.gz # VarScore chr20 scores (--comparing-method-filepath)
+    - chr21:
+      - https://api.data.igvf.org/tabular-files/IGVFFI7556KRZO/@@download/IGVFFI7556KRZO.tsv.gz # Cherimoya chr21 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI4346AIJZ/@@download/IGVFFI4346AIJZ.tsv.gz # VarScore chr21 scores (--comparing-method-filepath)
+    - chr22:
+      - https://api.data.igvf.org/tabular-files/IGVFFI0922JIKY/@@download/IGVFFI0922JIKY.tsv.gz # Cherimoya chr22 scores (--filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI1197KNYZ/@@download/IGVFFI1197KNYZ.tsv.gz # Cherimoya experiment metadata (--reference-filepath)
+      - https://api.data.igvf.org/tabular-files/IGVFFI5341GXVL/@@download/IGVFFI5341GXVL.tsv.gz # VarScore chr22 scores (--comparing-method-filepath)

@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/edges/variants_genomic_elements.Cherimoya.json",
+  "allOf": [
+    {
+      "$ref": "edges.base.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "_key": {
+          "description": "Variant SPDI, genomic element window key, ENCODE experiment id and source file accession joined by underscores."
+        },
+        "_from": {
+          "example": "variants/NC_000021.9:5025531:G:C",
+          "pattern": "^variants/",
+          "collections": [
+            "variants"
+          ]
+        },
+        "_to": {
+          "example": "genomic_elements/variant_window_chr21_5025030_5026033_GRCh38",
+          "pattern": "^genomic_elements/",
+          "collections": [
+            "genomic_elements"
+          ]
+        },
+        "label": {
+          "enum": [
+            "predicted variant effect on chromatin accessibility"
+          ]
+        },
+        "class": {
+          "enum": [
+            "observed data"
+          ]
+        },
+        "method": {
+          "$ref": "../mixins.json#/method",
+          "enum": [
+            "Cherimoya"
+          ]
+        },
+        "source": {
+          "enum": [
+            "IGVF"
+          ]
+        },
+        "source_url": {
+          "example": "https://data.igvf.org/tabular-files/IGVFFI7556KRZO",
+          "pattern": "^https://data.igvf.org/tabular-files/"
+        },
+        "biological_context": {
+          "$ref": "../mixins.json#/biological_context",
+          "example": "Homo sapiens A549"
+        },
+        "biosample_term": {
+          "$ref": "../mixins.json#/biosample_term",
+          "example": "ontology_terms/EFO_0001086"
+        },
+        "name": {
+          "enum": [
+            "modulates accessibility of"
+          ]
+        },
+        "inverse_name": {
+          "enum": [
+            "accessibility modulated by"
+          ]
+        },
+        "logfc": {
+          "title": "Log Fold Change",
+          "type": "number",
+          "description": "Cherimoya-predicted count-head log fold change in predicted accessibility, alternate relative to reference, averaged over five chromosome-held-out folds (natural log units). Not calibrated across models.",
+          "example": -0.0008
+        },
+        "reference_pred_log_counts": {
+          "title": "Reference Predicted Log Counts",
+          "type": "number",
+          "description": "Cherimoya's predicted log total read count over the model's input window for the reference allele.",
+          "example": 4.6508
+        },
+        "in_peak": {
+          "title": "In Peak",
+          "type": "boolean",
+          "description": "Whether the variant lies within a model input window centred on a called peak summit for this experiment.",
+          "example": false
+        },
+        "files_filesets": {
+          "$ref": "../mixins.json#/files_filesets"
+        }
+      },
+      "required": [
+        "files_filesets",
+        "biological_context",
+        "biosample_term",
+        "logfc",
+        "in_peak"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "db_collection_name": "variants_genomic_elements"
+}
