@@ -24,7 +24,7 @@
         "definition": {
           "title": "Definition",
           "type": "string",
-          "description": "IAO:0000115 definition. EFO and BAO also use the EFO definition property."
+          "description": "IAO:0000115 definition, or the EFO definition property. Orphanet uses the EFO definition property."
         },
         "description": {
           "title": "Description",

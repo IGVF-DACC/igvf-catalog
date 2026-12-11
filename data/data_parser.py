@@ -155,9 +155,16 @@ if non_adapter_signature_namespace.adapter in ONTOLOGY_ADAPTERS:
             collections_tag=collections_tag,
         )
 
+    # Local suffix, then S3 key. Order is primary nodes, secondary nodes, edges.
+    ontology_outputs = (
+        ('-ontology-terms-primary.jsonl', 'ontology_terms/primary.jsonl.gz'),
+        ('-ontology-terms-secondary.jsonl', 'ontology_terms/secondary.jsonl.gz'),
+        ('-ontology-terms-edge-primary.jsonl',
+         'ontology_terms_ontology_terms/primary.jsonl.gz'),
+    )
     writers = [
         ontology_writer(suffix, key)
-        for suffix, key in Ontology.OUTPUTS
+        for suffix, key in ontology_outputs
     ]
 
     ontology_files = adapter_signature_namespace.ontology_file
