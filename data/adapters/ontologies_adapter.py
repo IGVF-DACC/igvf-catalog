@@ -135,7 +135,7 @@ class Ontology:
 
     def __init__(
         self,
-        filepath=None,
+        filepath,
         node_primary_writer: Optional[Writer] = None,
         node_secondary_writer: Optional[Writer] = None,
         edge_primary_writer: Optional[Writer] = None,
