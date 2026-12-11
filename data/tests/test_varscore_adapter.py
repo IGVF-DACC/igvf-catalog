@@ -21,7 +21,7 @@ V4 = 'NC_000011.10:90000:T:C'
 @pytest.fixture
 def mock_file_fileset():
     with patch('adapters.varscore_adapter.get_file_fileset_by_accession_in_arangodb') as mock:
-        mock.return_value = {'method': 'ChromBPNet', 'class': 'prediction',
+        mock.return_value = {'method': 'ChromBPNet', 'class': 'observed data',
                              'file_set_id': 'IGVFDS2374RHEK'}
         yield mock
 
@@ -87,7 +87,7 @@ def test_edges_only_for_the_mutually_significant_pairs(mock_file_fileset):
     assert v1_edge['_to'] == 'genomic_elements/variant_window_chr11_60977_61978_GRCh38'
     assert v1_edge['label'] == 'predicted variant effect on chromatin accessibility'
     assert v1_edge['method'] == 'ChromBPNet'
-    assert v1_edge['class'] == 'prediction'
+    assert v1_edge['class'] == 'observed data'
     assert v1_edge['logfc'] == pytest.approx(0.30)
     assert v1_edge['active_allele_quantile'] == pytest.approx(0.10)
     assert v1_edge['in_peak'] is True

@@ -32,7 +32,7 @@
         },
         "class": {
           "enum": [
-            "prediction"
+            "observed data"
           ]
         },
         "method": {

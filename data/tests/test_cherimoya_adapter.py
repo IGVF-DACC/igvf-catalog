@@ -19,7 +19,7 @@ V4 = 'NC_000011.10:90000:T:C'
 @pytest.fixture
 def mock_file_fileset():
     with patch('adapters.cherimoya_adapter.get_file_fileset_by_accession_in_arangodb') as mock:
-        mock.return_value = {'method': 'Cherimoya', 'class': 'prediction',
+        mock.return_value = {'method': 'Cherimoya', 'class': 'observed data',
                              'file_set_id': 'IGVFDS8138DHCS'}
         yield mock
 
