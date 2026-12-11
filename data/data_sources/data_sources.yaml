@@ -2648,35 +2648,38 @@ Oncotree.node:
   datafiles:
     - https://api.data.igvf.org/reference-files/IGVFFI4975UFZM/@@download/IGVFFI4975UFZM.tar.gz # oncotree - adapter: Oncotree
 
-# One Ontology run writes both ontology terms and ontology-term relationships.
-# Example: python3 data_parser.py --adapter Ontology --output-bucket igvf-catalog-parsed-collections --filepath vario.owl --ontology vario
+# One Ontology run parses every file below, in this order, and writes three
+# shared objects: ontology_terms/primary.jsonl.gz,
+# ontology_terms/secondary.jsonl.gz, and
+# ontology_terms_ontology_terms/primary.jsonl.gz.
+# The order matches the IGVF portal ontology. ChEBI, VariO, and Orphanet
+# are catalog only and come after that list.
+# One file is --filepath name=path. Several files repeat --filepath in this
+# order. Both write the same three objects. Run the full command once.
 Ontology:
   collection: ontology_terms
-  command: python3 data_parser.py --adapter Ontology --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --ontology {ontology_name}
-  params:
-    - filepath
-    - ontology
+  command: python3 data_parser.py --adapter Ontology --output-bucket igvf-catalog-parsed-collections --filepath uberon=~/dataset/IGVFFI9359OWFE.owl.gz --filepath cl=~/dataset/IGVFFI1458LIUD.owl.gz --filepath efo=~/dataset/IGVFFI9796VBLI.owl.gz --filepath mondo=~/dataset/IGVFFI7520SEBS.owl.gz --filepath oba=~/dataset/IGVFFI3603PAYF.owl.gz --filepath obi=~/dataset/IGVFFI0920IUIK.owl.gz --filepath clo=~/dataset/IGVFFI0354CFDI.owl.gz --filepath doid=~/dataset/IGVFFI1792QROL.owl.gz --filepath hp=~/dataset/IGVFFI7818RCTP.owl.gz --filepath ncit=~/dataset/IGVFFI3556AFVR.owl.gz --filepath pcl=~/dataset/IGVFFI4007YOJK.owl.gz --filepath go=~/dataset/IGVFFI3935INDJ.owl.gz --filepath bao=~/dataset/IGVFFI6037NJDI.owl.gz --filepath xco=~/dataset/IGVFFI1486NXTD.owl.gz --filepath chebi=~/dataset/IGVFFI7622NUAW.owl.gz --filepath vario=~/dataset/IGVFFI8607NAKK.xml.gz --filepath orphanet=~/dataset/IGVFFI4620DCPC.owl.gz
   datafiles:
-    - https://api.data.igvf.org/reference-files/IGVFFI7407XTPX/@@download/IGVFFI7407XTPX.owl.gz # uberon
-    - https://api.data.igvf.org/reference-files/IGVFFI0354CFDI/@@download/IGVFFI0354CFDI.owl.gz # clo
-    - https://api.data.igvf.org/reference-files/IGVFFI1876TWNM/@@download/IGVFFI1876TWNM.owl.gz # cl
-    - https://api.data.igvf.org/reference-files/IGVFFI5988GBLY/@@download/IGVFFI5988GBLY.owl.gz # pcl
-    - https://api.data.igvf.org/reference-files/IGVFFI0664IPKB/@@download/IGVFFI0664IPKB.owl.gz # hp
+    - https://api.data.igvf.org/reference-files/IGVFFI9359OWFE/@@download/IGVFFI9359OWFE.owl.gz # uberon
+    - https://api.data.igvf.org/reference-files/IGVFFI1458LIUD/@@download/IGVFFI1458LIUD.owl.gz # cl
+    - https://api.data.igvf.org/reference-files/IGVFFI9796VBLI/@@download/IGVFFI9796VBLI.owl.gz # efo
     - https://api.data.igvf.org/reference-files/IGVFFI7520SEBS/@@download/IGVFFI7520SEBS.owl.gz # mondo
-    - https://api.data.igvf.org/reference-files/IGVFFI7433WATG/@@download/IGVFFI7433WATG.owl.gz # go
-    - https://api.data.igvf.org/reference-files/IGVFFI8049QQIN/@@download/IGVFFI8049QQIN.owl.gz # efo
-    - https://api.data.igvf.org/reference-files/IGVFFI6667HMZF/@@download/IGVFFI6667HMZF.owl.gz # chebi
+    - https://api.data.igvf.org/reference-files/IGVFFI3603PAYF/@@download/IGVFFI3603PAYF.owl.gz # oba
+    - https://api.data.igvf.org/reference-files/IGVFFI0920IUIK/@@download/IGVFFI0920IUIK.owl.gz # obi
+    - https://api.data.igvf.org/reference-files/IGVFFI0354CFDI/@@download/IGVFFI0354CFDI.owl.gz # clo
+    - https://api.data.igvf.org/reference-files/IGVFFI1792QROL/@@download/IGVFFI1792QROL.owl.gz # doid
+    - https://api.data.igvf.org/reference-files/IGVFFI7818RCTP/@@download/IGVFFI7818RCTP.owl.gz # hp
+    - https://api.data.igvf.org/reference-files/IGVFFI3556AFVR/@@download/IGVFFI3556AFVR.owl.gz # ncit
+    - https://api.data.igvf.org/reference-files/IGVFFI4007YOJK/@@download/IGVFFI4007YOJK.owl.gz # pcl
+    - https://api.data.igvf.org/reference-files/IGVFFI3935INDJ/@@download/IGVFFI3935INDJ.owl.gz # go
+    - https://api.data.igvf.org/reference-files/IGVFFI6037NJDI/@@download/IGVFFI6037NJDI.owl.gz # bao
+    - https://api.data.igvf.org/reference-files/IGVFFI1486NXTD/@@download/IGVFFI1486NXTD.owl.gz # xco
+    - https://api.data.igvf.org/reference-files/IGVFFI7622NUAW/@@download/IGVFFI7622NUAW.owl.gz # chebi
     - https://api.data.igvf.org/reference-files/IGVFFI8607NAKK/@@download/IGVFFI8607NAKK.xml.gz # vario
     - https://api.data.igvf.org/reference-files/IGVFFI4620DCPC/@@download/IGVFFI4620DCPC.owl.gz # orphanet
-    - https://api.data.igvf.org/reference-files/IGVFFI3556AFVR/@@download/IGVFFI3556AFVR.owl.gz # ncit
-    - https://api.data.igvf.org/reference-files/IGVFFI0656AUEU/@@download/IGVFFI0656AUEU.owl.gz # oba
-    - https://api.data.igvf.org/reference-files/IGVFFI6329ZTOH/@@download/IGVFFI6329ZTOH.owl.gz # doid
-    - https://api.data.igvf.org/reference-files/IGVFFI0416NIIE/@@download/IGVFFI0416NIIE.owl.gz # obi
-    - https://api.data.igvf.org/reference-files/IGVFFI1486NXTD/@@download/IGVFFI1486NXTD.owl.gz # xco
-  # Kept in sync with adapters/ontologies_adapter.py Ontology.ONTOLOGIES.
+  # Names stay in this order in adapters/ontologies_adapter.py Ontology.ONTOLOGIES.
   # ENCODE NTR terms are loaded separately from the ENCODE API.
-  # Also load data_loading_support_files/DUAL_IPA/protein_abundance_method_term.jsonl
-  # and AFGR/chromatin_acessibility_method_term.jsonl individually.
+  # BAO_0040014 and BAO_0040027 are written by this parser.
 
 OverexpressionATAC.gene_transcript_genomic_element:
   collection: genes_transcripts_genomic_elements

@@ -39,7 +39,6 @@ parser.add_argument('--favor-on-disk-deduplication', action='store_true', defaul
                     help='Use on-disk deduplication for Favor.')
 parser.add_argument('--mode', type=str, default='catalog',
                     choices=['igvfd', 'catalog'], help='mode for gencode gene')
-parser.add_argument('--ontology', type=str, help='Ontology name.')
 parser.add_argument('--annotation-filepath', type=str,
                     help='Annotation CSV path for TopLD.')
 parser.add_argument('--ca-ids-path', type=str,
@@ -54,8 +53,14 @@ parser.add_argument('--sem_provenance_path', type=str,
                     help='The path to the provenance file from SEMpl.')
 parser.add_argument('--phenotype_term', type=str,
                     help='The phenotype term id for VAMP-seq and MultiSTEP assays.')
-parser.add_argument('--filepath', type=str,
-                    help='The path to the input file or archive.')
+parser.add_argument(
+    '--filepath',
+    type=str,
+    action='append',
+    default=None,
+    help='The path to the input file or archive. '
+         'The Ontology adapter repeats this as name=path, for example '
+         'cl=~/dataset/IGVFFI1458LIUD.owl.gz.')
 parser.add_argument('--reference-filepath', type=str, nargs='+',
                     help='Related reference input path. MPRAAdapter accepts one or more sequence-design paths. Other adapters require one path.')
 parser.add_argument('--drug-reference-filepath', type=str,
@@ -92,6 +97,13 @@ if args.adapter != FileFileSet.__name__ and not args.filepath:
     parser.error(
         '--filepath is required unless using the FileFileSet adapter')
 
+# Other adapters take one path. Ontology repeats --filepath as name=path.
+if args.adapter != Ontology.__name__ and args.filepath is not None:
+    if len(args.filepath) != 1:
+        parser.error(
+            '--filepath may be repeated only for the Ontology adapter')
+    args.filepath = args.filepath[0]
+
 # Validation defaults to on, except for the variant-loading adapters, whose source data is
 # known to contain records that currently fail schema validation (see base_adapter.py's
 # validate_doc, which raises rather than skips -- turning validation on by default for these
@@ -121,7 +133,6 @@ for arg in vars(args):
         setattr(adapter_signature_namespace, arg, getattr(args, arg))
 
 if non_adapter_signature_namespace.adapter == Ontology.__name__:
-    ontology_name = adapter_signature_namespace.ontology
     # A local prefix and an S3 bucket are different destinations. Pass only the
     # one in use so get_writer can reject a run that asks for both.
     local_prefix = non_adapter_signature_namespace.output_local_path
@@ -140,30 +151,24 @@ if non_adapter_signature_namespace.adapter == Ontology.__name__:
             collections_tag=collections_tag,
         )
 
-    writer_primary = ontology_writer(
-        '-ontology-terms-primary.jsonl',
-        'ontology_terms/' + ontology_name + '-primary.jsonl.gz',
+    # Local suffix, then S3 key. Order is primary nodes, secondary nodes, edges.
+    ontology_outputs = (
+        ('_ontology_terms_primary.jsonl', 'ontology_terms/primary.jsonl.gz'),
+        ('_ontology_terms_secondary.jsonl', 'ontology_terms/secondary.jsonl.gz'),
+        ('_ontology_terms_ontology_terms.jsonl',
+         'ontology_terms_ontology_terms/ontology_terms_ontology_terms.jsonl.gz'),
     )
-    writer_secondary = ontology_writer(
-        '-ontology-terms-secondary.jsonl',
-        'ontology_terms/' + ontology_name + '-secondary.jsonl.gz',
-    )
-    writer_edge_primary = ontology_writer(
-        '-ontology-terms-edge-primary.jsonl',
-        'ontology_terms_ontology_terms/' + ontology_name + '-primary.jsonl.gz',
-    )
-    writer_edge_secondary = ontology_writer(
-        '-ontology-terms-edge-secondary.jsonl',
-        'ontology_terms_ontology_terms/' + ontology_name + '-secondary.jsonl.gz',
-    )
+    writers = [
+        ontology_writer(suffix, key)
+        for suffix, key in ontology_outputs
+    ]
 
-    adapter = KEY_TO_ADAPTER[non_adapter_signature_namespace.adapter](
-        adapter_signature_namespace.filepath,
-        adapter_signature_namespace.ontology,
-        node_primary_writer=writer_primary,
-        node_secondary_writer=writer_secondary,
-        edge_primary_writer=writer_edge_primary,
-        edge_secondary_writer=writer_edge_secondary
+    adapter = Ontology(
+        filepath=adapter_signature_namespace.filepath,
+        node_primary_writer=writers[0],
+        node_secondary_writer=writers[1],
+        edge_primary_writer=writers[2],
+        validate=adapter_signature_namespace.validate,
     )
 else:
     writer = get_writer(

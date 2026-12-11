@@ -21,10 +21,28 @@
         "name": {
           "example": "mitochondrion inheritance"
         },
+        "definition": {
+          "title": "Definition",
+          "type": "string",
+          "description": "IAO:0000115 definition, or the EFO definition property. Orphanet uses the EFO definition property."
+        },
         "description": {
           "title": "Description",
           "type": "string",
-          "description": "Textual definition of the term (IAO_0000115)."
+          "description": "Dublin Core description of the term."
+        },
+        "comments": {
+          "title": "Comments",
+          "type": "array",
+          "description": "rdfs:comment values for the term.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "is_obsolete": {
+          "title": "Is obsolete",
+          "type": "boolean",
+          "description": "True when the term is deprecated, a subclass of ObsoleteClass, or its label starts with 'obsolete:'."
         },
         "synonyms": {
           "title": "Synonyms",
@@ -104,7 +122,10 @@
         }
       },
       "required": [
+        "definition",
         "description",
+        "comments",
+        "is_obsolete",
         "synonyms",
         "subontology",
         "class",
@@ -115,7 +136,7 @@
   ],
   "additionalProperties": false,
   "accessible_via": {
-    "return": "_id, uri, term_id, name, synonyms, description, source, subontology, source_url, class, method, files_filesets"
+    "return": "_id, uri, term_id, name, synonyms, definition, description, comments, is_obsolete, source, subontology, source_url, class, method, files_filesets"
   },
   "db_collection_name": "ontology_terms"
 }
