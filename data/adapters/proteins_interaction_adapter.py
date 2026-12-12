@@ -19,6 +19,7 @@ from adapters.protein_map import ProteinMap
 class ProteinsInteraction(BaseAdapter):
     INTERACTION_MI_CODE_PATH = './data_loading_support_files/Biogrid_gene_gene/psi-mi.obo'
     ALLOWED_LABELS = ['protein_protein_human', 'protein_protein_mouse']
+    METHOD = 'protein-protein interaction'
 
     def __init__(self, filepath, label='protein_protein_human', writer: Optional[Writer] = None, validate=False, **kwargs):
         self.file_accession = get_file_accession(filepath)
@@ -76,8 +77,13 @@ class ProteinsInteraction(BaseAdapter):
                 for protein_from_ensembl in ensembl_ids_from:
                     for protein_to_ensembl in ensembl_ids_to:
                         pmid_url = 'http://pubmed.ncbi.nlm.nih.gov/'
-                        pmids = [pmid.replace("'", '') for pmid in row[2].replace(
-                            '[', '').replace(']', '').split(', ')]
+                        # Source rows sometimes repeat the same (often 'unassigned...') pmid
+                        # several times in a row - dedupe here, before it feeds both the _key
+                        # hash and the output field, so the key isn't sensitive to an
+                        # arbitrary duplicate count.
+                        pmids = list(dict.fromkeys(
+                            pmid.replace("'", '') for pmid in row[2].replace(
+                                '[', '').replace(']', '').split(', ')))
 
                         # load each combination of protein pairs + detection method + pmids as individual edges
                         # some pairs have a long list of pmids
@@ -86,8 +92,8 @@ class ProteinsInteraction(BaseAdapter):
                         interaction_type_code = row[6].split('; ')
                         interaction_type = sorted([self.MI_code_mapping.get(
                             code) for code in interaction_type_code])
-                        # collection method should be a string of interaction type separated by ', '
-                        collection_method = ', '.join(interaction_type)
+                        # experimental_detail is a string of interaction type separated by ', '
+                        experimental_detail = ', '.join(interaction_type)
                         detection_method = self.MI_code_mapping.get(row[4])
                         source = row[-1]
                         if source == 'IntAct; BioGRID':
@@ -109,7 +115,8 @@ class ProteinsInteraction(BaseAdapter):
                             'name': 'physically interacts with',
                             'inverse_name': 'physically interacts with',
                             'molecular_function': 'ontology_terms/GO_0005515',
-                            'method': collection_method,
+                            'method': ProteinsInteraction.METHOD,
+                            'experimental_detail': experimental_detail,
                             'label': detection_method,
                             'class': self.collection_class,
                             'source_url': self.source_url,

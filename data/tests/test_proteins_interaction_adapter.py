@@ -64,6 +64,9 @@ def test_proteins_interaction_adapter(filepath, spy_writer, mock_file_fileset, m
     assert first_item['name'] == 'physically interacts with'
     assert first_item['inverse_name'] == 'physically interacts with'
     assert first_item['molecular_function'] == 'ontology_terms/GO_0005515'
+    assert first_item['method'] == 'protein-protein interaction'
+    assert first_item['experimental_detail'] == ', '.join(
+        first_item['interaction_type'])
     assert first_item['class'] == 'observed data'
     assert first_item['source_url'] == 'https://data.igvf.org/reference-files/IGVFFI4317VDGK'
     assert first_item['files_filesets'] == 'files_filesets/IGVFFI4317VDGK'
@@ -93,6 +96,29 @@ def test_proteins_interaction_adapter_load_MI_code_mapping(filepath, spy_writer)
     assert hasattr(adapter, 'MI_code_mapping')
     assert isinstance(adapter.MI_code_mapping, dict)
     assert len(adapter.MI_code_mapping) > 0
+
+
+def test_proteins_interaction_adapter_dedupes_repeated_pmids(tmp_path, spy_writer, mock_file_fileset, mock_protein_map):
+    # Real source rows sometimes repeat the same (often 'unassigned...') pmid several times.
+    csv_content = (
+        'Protein ID 1,Protein ID 2,PMID,Detection Method,Detection Method (PSI-MI),'
+        'Interaction Type,Interaction Type (PSI-MI),Confidence Value (biogrid),'
+        'Confidence Value (intact),Source\n'
+        "Q9Y243,Q9Y6H6,\"['unassigned1271', 'unassigned1271', 'unassigned1271']\","
+        'pull down,MI:0096,association,MI:0914,,0.35,IntAct\n'
+    )
+    dup_filepath = tmp_path / 'IGVFFI4317VDGK.dedupe_pmids.csv'
+    dup_filepath.write_text(csv_content)
+
+    adapter = ProteinsInteraction(
+        filepath=str(dup_filepath), label='protein_protein_human', writer=spy_writer, validate=True)
+    adapter.process_file()
+
+    docs = [json.loads(line)
+            for line in spy_writer.contents if line.strip().startswith('{')]
+    assert len(docs) == 1
+    assert docs[0]['pmids'] == [
+        'http://pubmed.ncbi.nlm.nih.gov/unassigned1271']
 
 
 def test_validate_doc_invalid(filepath, spy_writer):

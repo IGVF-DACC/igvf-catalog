@@ -151,18 +151,16 @@
             "interacts with"
           ]
         },
-        "molecular_function": {
-          "title": "Molecular Function",
-          "type": "string",
-          "description": "Gene Ontology term for protein binding, as a handle into ontology_terms.",
-          "enum": [
-            "ontology_terms/GO_0005515"
-          ],
-          "enum_descriptions": {
-            "ontology_terms/GO_0005515": "Protein binding."
-          }
-        },
         "method": {
+          "$ref": "../mixins.json#/method",
+          "enum": [
+            "genetic interaction"
+          ]
+        },
+        "experimental_detail": {
+          "title": "Experimental Detail",
+          "type": "string",
+          "description": "BioGRID genetic-interaction class(es) for this pair, joined by ', ' when there is more than one.",
           "enum": [
             "dosage rescue (sensu BioGRID)",
             "dosage rescue (sensu BioGRID), synthetic haploinsufficiency (sensu BioGRID)",
@@ -227,14 +225,14 @@
         "confidence_value_biogrid",
         "confidence_value_intact",
         "pmids",
-        "molecular_function",
+        "experimental_detail",
         "files_filesets"
       ],
       "additionalProperties": false
     }
   ],
   "accessible_via": {
-    "return": "detection_method, detection_method_code, interaction_type, interaction_type_code, confidence_value_biogrid, confidence_value_intact, label, method, class, source, pmids, files_filesets, source_url"
+    "return": "detection_method, detection_method_code, interaction_type, interaction_type_code, confidence_value_biogrid, confidence_value_intact, label, method, experimental_detail, class, source, pmids, files_filesets, source_url"
   },
   "db_collection_name": "mm_genes_mm_genes"
 }

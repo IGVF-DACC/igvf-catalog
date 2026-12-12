@@ -50,6 +50,7 @@ export const proteinsProteinsFormat = z.object({
   label: z.string(),
   class: z.string(),
   method: z.string(),
+  experimental_detail: z.string().optional(),
   source_url: z.string(),
   source: z.string(),
   organism: z.string(),

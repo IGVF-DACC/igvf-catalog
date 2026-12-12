@@ -671,6 +671,15 @@
           }
         },
         "method": {
+          "$ref": "../mixins.json#/method",
+          "enum": [
+            "protein-protein interaction"
+          ]
+        },
+        "experimental_detail": {
+          "title": "Experimental Detail",
+          "type": "string",
+          "description": "PSI-MI interaction type(s) for this pair, joined by ', ' when there is more than one.",
           "enum": [
             "acetylation reaction",
             "acetylation reaction, direct interaction",
@@ -971,13 +980,14 @@
         "pmids",
         "organism",
         "molecular_function",
+        "experimental_detail",
         "files_filesets"
       ],
       "additionalProperties": false
     }
   ],
   "accessible_via": {
-    "return": "_from, _to, detection_method, detection_method_code, interaction_type, interaction_type_code, confidence_value_biogrid, confidence_value_intact, source, pmids, organism, name, method, label, class, source_url, files_filesets"
+    "return": "_from, _to, detection_method, detection_method_code, interaction_type, interaction_type_code, confidence_value_biogrid, confidence_value_intact, source, pmids, organism, name, method, experimental_detail, label, class, source_url, files_filesets"
   },
   "db_collection_name": "proteins_proteins"
 }
