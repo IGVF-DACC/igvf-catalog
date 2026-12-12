@@ -83,6 +83,7 @@ export const genesGenesRelativeFormat = z.object({
   confidence_value_biogrid: z.number().nullable().optional(),
   confidence_value_intact: z.number().nullable().optional(),
   pmids: z.array(z.string()).optional(),
+  experimental_detail: z.string().optional(),
   label: z.string(),
   method: z.enum(methods).nullable(),
   class: z.string(),

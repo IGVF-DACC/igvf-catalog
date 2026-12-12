@@ -34,6 +34,9 @@ def test_biogrid_gene_gene_adapter_gene_gene_biogrid(mock_file_fileset):
     assert first_item['files_filesets'] == 'files_filesets/IGVFFI4317VDGK'
     assert first_item['interaction_type'] == [
         'positive genetic interaction (sensu BioGRID)']
+    assert first_item['method'] == 'genetic interaction'
+    assert first_item[
+        'experimental_detail'] == 'positive genetic interaction (sensu BioGRID)'
     mock_file_fileset.assert_called_once_with('IGVFFI4317VDGK')
 
 
@@ -50,7 +53,37 @@ def test_biogrid_gene_gene_adapter_mouse_gene_gene_biogrid(mock_file_fileset):
     assert first_item['files_filesets'] == 'files_filesets/IGVFFI1165YVBA'
     assert first_item['interaction_type'] == [
         'positive genetic interaction (sensu BioGRID)']
+    assert first_item['method'] == 'genetic interaction'
+    assert first_item[
+        'experimental_detail'] == 'positive genetic interaction (sensu BioGRID)'
     mock_file_fileset.assert_called_once_with('IGVFFI1165YVBA')
+
+
+def test_biogrid_gene_gene_adapter_dedupes_repeated_pmids(tmp_path, mock_file_fileset):
+    # Real source rows sometimes repeat the same (often 'unassigned...') pmid several times.
+    csv_content = (
+        'Protein ID 1,Protein ID 2,PMID,Detection Method,Detection Method (PSI-MI),'
+        'Interaction Type,Interaction Type (PSI-MI),Confidence Value (biogrid),'
+        'Confidence Value (intact),Source\n'
+        "P1,P2,\"['unassigned1271', 'unassigned1271', 'unassigned1271']\","
+        'genetic interference,MI:0254,positive genetic interaction,MI:2371,0.5,,BioGRID\n'
+    )
+    dup_filepath = tmp_path / 'IGVFFI4317VDGK.dedupe_pmids.csv'
+    dup_filepath.write_text(csv_content)
+
+    writer = SpyWriter()
+    adapter = GeneGeneBiogrid(
+        filepath=str(dup_filepath), label='human_gene_gene_biogrid', writer=writer, validate=True)
+    with patch.object(GeneGeneBiogrid, 'load_protein_gene_mapping',
+                      lambda self: setattr(self, 'protein_gene_mapping',
+                                           {'P1': ['ENSG00000113552'], 'P2': ['ENSG00000182831']})):
+        adapter.process_file()
+
+    docs = [json.loads(line)
+            for line in writer.contents if line.strip().startswith('{')]
+    assert len(docs) == 1
+    assert docs[0]['pmids'] == [
+        'http://pubmed.ncbi.nlm.nih.gov/unassigned1271']
 
 
 def test_biogrid_gene_gene_adapter_validate_doc_invalid():
