@@ -3,7 +3,8 @@
         "coding_variants": {
             "DbNSFP": "schemas/nodes/coding_variants.DbNSFP.json",
             "ESM1vCodingVariantsScores": "schemas/nodes/coding_variants.ESM1vCodingVariantsScores.json",
-            "Mutpred2CodingVariantsScores": "schemas/nodes/coding_variants.Mutpred2CodingVariantsScores.json"
+            "Mutpred2CodingVariantsScores": "schemas/nodes/coding_variants.Mutpred2CodingVariantsScores.json",
+            "SGE": "schemas/nodes/coding_variants.SGE.json"
         },
         "complexes": {
             "EBIComplex": "schemas/nodes/complexes.EBIComplex.json",
@@ -230,7 +231,8 @@
         "variants_coding_variants": {
             "DbNSFP": "schemas/edges/variants_coding_variants.DbNSFP.json",
             "ESM1vCodingVariantsScores": "schemas/edges/variants_coding_variants.ESM1vCodingVariantsScores.json",
-            "Mutpred2CodingVariantsScores": "schemas/edges/variants_coding_variants.Mutpred2CodingVariantsScores.json"
+            "Mutpred2CodingVariantsScores": "schemas/edges/variants_coding_variants.Mutpred2CodingVariantsScores.json",
+            "SGE": "schemas/edges/variants_coding_variants.SGE.json"
         },
         "variants_diseases": {
             "ClinGen": "schemas/edges/variants_diseases.ClinGen.json"

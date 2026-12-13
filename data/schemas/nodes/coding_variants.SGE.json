@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/nodes/coding_variants.SGE.json",
+  "allOf": [
+    {
+      "$ref": "node.base.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "_key": {
+          "description": "Gene symbol, Ensembl transcript ID, HGVS p. and HGVS c. notation joined by underscores, as for coding variants from dbNSFP; '>' is written as '-' and '?' as '!'. Splice site deletions without a protein change use the HGVS g. notation with a '_splicing' suffix instead.",
+          "example": "BRCA2_ENST00000380152_p.Leu24del_c.70_72del"
+        },
+        "name": {
+          "description": "Same as _key, keeping the original HGVS notation.",
+          "example": "BRCA2_ENST00000380152_p.Leu24del_c.70_72del"
+        },
+        "aapos": {
+          "title": "Amino Acid Position",
+          "type": "integer",
+          "description": "1-based position of the first affected residue within the protein. -1 for splice site deletions without a protein change."
+        },
+        "gene_name": {
+          "title": "Gene Name",
+          "type": "string",
+          "description": "HGNC gene symbol",
+          "example": "BRCA2"
+        },
+        "protein_name": {
+          "title": "Protein Name",
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "UniProtKB protein name.",
+          "example": "BRCA2_HUMAN"
+        },
+        "protein_id": {
+          "title": "Protein ID",
+          "type": "string",
+          "description": "Ensembl ID of the protein (without version number).",
+          "example": "ENSP00000369497"
+        },
+        "hgvsp": {
+          "title": "HGVS Protein Frame",
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "HGVS protein-level description of the deletion, with the stop codon written as *. Null for splice site deletions without a protein change.",
+          "example": "p.Leu98_Asp99delinsPhe",
+          "pattern": "^p."
+        },
+        "hgvsc": {
+          "title": "HGVS cDNA Frame",
+          "type": "string",
+          "description": "HGVS description of the deletion in the cDNA reference frame of the MANE Select transcript.",
+          "example": "c.70_72del"
+        },
+        "transcript_id": {
+          "title": "Transcript ID",
+          "type": "string",
+          "description": "ENSEMBL transcript ID, without version number.",
+          "example": "ENST00000380152"
+        },
+        "source": {
+          "enum": [
+            "IGVF"
+          ]
+        },
+        "source_url": {
+          "example": "https://data.igvf.org/tabular-files/IGVFFI0128GDSO",
+          "pattern": "^https://data.igvf.org/tabular-files/"
+        }
+      },
+      "required": [
+        "aapos",
+        "gene_name",
+        "protein_name",
+        "protein_id",
+        "hgvsp",
+        "hgvsc",
+        "transcript_id"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "db_collection_name": "coding_variants"
+}
