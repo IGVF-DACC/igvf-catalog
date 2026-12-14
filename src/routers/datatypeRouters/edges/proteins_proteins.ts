@@ -4,7 +4,7 @@ import { QUERY_LIMIT } from '../../../constants'
 import { publicProcedure } from '../../../trpc'
 import { proteinFormat } from '../nodes/proteins'
 import { descriptions } from '../descriptions'
-import { getDBReturnStatements, getFilterStatements, paramsFormatType, withExpandedAssayTitles } from '../_helpers'
+import { getDBReturnStatements, getFilterStatements, paramsFormatType, withExpandedAssayTitles, withPmidPrefix } from '../_helpers'
 import { commonEdgeParamsFormat, proteinsCommonQueryFormat } from '../params'
 import { getCollectionEnumValuesOrThrow, getEnumValuesOrThrow, getSchema } from '../schema'
 import { TRPCError } from '@trpc/server'
@@ -86,7 +86,7 @@ async function proteinProteinSearch (input: paramsFormatType): Promise<any[]> {
   delete input.verbose
 
   if (input.pmid !== undefined && input.pmid !== '') {
-    input.pmids = 'PMID:' + (input.pmid as string)
+    input.pmids = withPmidPrefix(input.pmid as string)
     delete input.pmid
   }
 

@@ -209,6 +209,21 @@ describe('variantsDiseasesRouters.diseaseFromVariants', () => {
     expect(dbModule.db.query).toHaveBeenCalledTimes(2)
   })
 
+  it('allows pmid alone to identify the variant, skipping variantIDSearch', async () => {
+    const query = jest.spyOn(dbModule.db, 'query').mockResolvedValue({
+      all: jest.fn().mockResolvedValue([])
+    } as any)
+
+    const input = { pmid: '2574002', page: 0 } as any
+    await variantsDiseasesRouters.diseaseFromVariants({
+      input, ctx: {}, type: 'query', path: '', getRawInput: async () => input, signal: undefined, batchIndex: 0
+    })
+
+    expect(dbModule.db.query).toHaveBeenCalledTimes(1)
+    expect(query.mock.calls[0][0]).not.toContain('record._from IN')
+    expect(query.mock.calls[0][0]).toContain('PMID:2574002')
+  })
+
   it('throws BAD_REQUEST when no variant identifying property is defined', async () => {
     const input = { page: 0 } as any
     await expect(

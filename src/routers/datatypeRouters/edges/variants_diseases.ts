@@ -4,7 +4,7 @@ import { QUERY_LIMIT } from '../../../constants'
 import { publicProcedure } from '../../../trpc'
 import { variantIDSearch } from '../nodes/variants'
 import { ontologyFormat } from '../nodes/ontologies'
-import { getDBReturnStatements, paramsFormatType, withExpandedAssayTitles } from '../_helpers'
+import { getDBReturnStatements, paramsFormatType, withExpandedAssayTitles, withPmidPrefix } from '../_helpers'
 import { TRPCError } from '@trpc/server'
 import { descriptions } from '../descriptions'
 import { commonHumanEdgeParamsFormat, diseasessCommonQueryFormat, variantsCommonQueryFormat } from '../params'
@@ -54,8 +54,16 @@ const diseaseCollectionName = diseaseSchema.db_collection_name as string
 const variantToDiseaseSchema = getSchema('data/schemas/edges/variants_diseases.ClinGen.json')
 const variantToDiseaseCollectionName = variantToDiseaseSchema.db_collection_name as string
 
+// Over REST, trpc-to-openapi pads every optional schema field onto `input` with an
+// explicit `undefined` value (rather than omitting absent keys) - so Object.keys(input)
+// always includes every possible param regardless of what the caller actually passed,
+// and a plain key-presence check here would never fire. Checking for a defined,
+// non-empty value instead makes this work the same whether input was built from a real
+// HTTP request or constructed directly (as in a raw tRPC/test call).
 function validateInput (input: paramsFormatType): void {
-  if (Object.keys(input).filter(item => !['limit', 'page', 'verbose', 'organism', 'pmid', 'assertion'].includes(item)).length === 0) {
+  const hasIdentifyingProperty = Object.entries(input).some(([key, value]) =>
+    !['limit', 'page', 'verbose', 'organism'].includes(key) && value !== undefined && value !== '')
+  if (!hasIdentifyingProperty) {
     throw new TRPCError({
       code: 'BAD_REQUEST',
       message: 'At least one node property for variant / disease must be defined.'
@@ -67,7 +75,7 @@ function edgeQuery (input: paramsFormatType): string {
   const query = []
 
   if (input.pmid !== undefined && input.pmid !== '') {
-    input.pmid = 'PMID:' + (input.pmid as string)
+    input.pmid = withPmidPrefix(input.pmid as string)
     query.push(`'${input.pmid}' IN record.pmids`)
     delete input.pmid
   }
@@ -105,7 +113,11 @@ async function DiseaseFromVariantSearch (input: paramsFormatType): Promise<any[]
   delete input.rsid
   delete input.region
   delete input.ca_id
-  const variantIDs = await variantIDSearch(variantInput)
+  // A variant-identifying property is optional - pmid or assertion alone should also work.
+  // Only run variantIDSearch (and filter by _from) when one was actually given, so a
+  // pmid-only search isn't forced through an always-empty variant ID list.
+  const hasVariantFilter = Object.values(variantInput).some(value => value !== undefined && value !== '')
+  const variantIDs = hasVariantFilter ? await variantIDSearch(variantInput) : []
 
   const verbose = input.verbose === 'true'
   delete input.verbose
@@ -116,15 +128,16 @@ async function DiseaseFromVariantSearch (input: paramsFormatType): Promise<any[]
     delete input.limit
   }
 
-  let edgeFilter = edgeQuery(input)
-  if (edgeFilter !== '') {
-    edgeFilter = `and ${edgeFilter}`
-  }
+  const edgeFilterStatements = edgeQuery(input)
+  const edgeFilter = [
+    hasVariantFilter ? `record._from IN ['${variantIDs.join('\', \'')}']` : '',
+    edgeFilterStatements
+  ].filter(Boolean).join(' and ')
 
   const query = `
 
     FOR record IN ${variantToDiseaseCollectionName}
-        FILTER record._from IN ['${variantIDs.join('\', \'')}'] ${edgeFilter}
+        FILTER ${edgeFilter}
         SORT record._key
         LIMIT ${input.page as number * limit}, ${limit}
         RETURN {

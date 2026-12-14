@@ -99,6 +99,17 @@ export function withHgncPrefix (hgncId: string | number): string {
   return value.startsWith('HGNC') ? value : `HGNC:${value}`
 }
 
+// `pmids` fields store IDs with a `PMID:` prefix (e.g. `PMID:32778093`), but the `pmid`
+// API param accepts the bare number - and since the API's own responses already show
+// `pmids` values in `PMID:...` form, a caller copying one straight back in as `pmid`
+// must not get double-prefixed to `PMID:PMID:32778093`. Strips any existing `pmid:`
+// prefix case-insensitively (`pmid:`, `PMID:`, `Pmid:`, ...) before re-adding the
+// canonical `PMID:` form, so every input shape normalizes to the same output.
+export function withPmidPrefix (pmid: string | number): string {
+  const value = pmid.toString().replace(/^pmid:/i, '')
+  return `PMID:${value}`
+}
+
 // String filter values are interpolated directly into single-quoted AQL literals (see
 // getFilterStatements). An unescaped `'` in a value like gene_name or biological_context
 // closes the literal early, letting the rest of the value be parsed as AQL - breaking the

@@ -58,8 +58,23 @@ describe('variantsDrugsRouters.variantsFromDrugs', () => {
     expect(result[0].phenotype_categories).toEqual(['Toxicity'])
   })
 
-  it('throws BAD_REQUEST if no drug identifying property is provided', async () => {
+  it('allows pmid alone to identify the drug, skipping the drugs subquery', async () => {
+    const query = jest.spyOn(dbModule.db, 'query').mockResolvedValue({
+      all: jest.fn().mockResolvedValue([])
+    } as any)
+
     const input = { pmid: '12345', page: 0 } as any
+    await variantsDrugsRouters.variantsFromDrugs({
+      input, ctx: {}, type: 'query', path: '', getRawInput: async () => input, signal: undefined, batchIndex: 0
+    })
+
+    expect(dbModule.db.query).toHaveBeenCalledTimes(1)
+    expect(query.mock.calls[0][0]).not.toContain('LET drugs')
+    expect(query.mock.calls[0][0]).toContain('PMID:12345')
+  })
+
+  it('throws BAD_REQUEST if no identifying property is provided at all', async () => {
+    const input = { page: 0 } as any
     await expect(
       variantsDrugsRouters.variantsFromDrugs({
         input, ctx: {}, type: 'query', path: '', getRawInput: async () => input, signal: undefined, batchIndex: 0
@@ -160,8 +175,23 @@ describe('variantsDrugsRouters.drugsFromVariants', () => {
     expect(result[0].sequence_variant).toBe('variants/NC_000001.11:69633:TGT:GAA')
   })
 
-  it('throws BAD_REQUEST if no variant identifying property is provided', async () => {
+  it('allows pmid alone to identify the variant, skipping variantIDSearch', async () => {
+    const query = jest.spyOn(dbModule.db, 'query').mockResolvedValue({
+      all: jest.fn().mockResolvedValue([])
+    } as any)
+
     const input = { pmid: '12345', page: 0 } as any
+    await variantsDrugsRouters.drugsFromVariants({
+      input, ctx: {}, type: 'query', path: '', getRawInput: async () => input, signal: undefined, batchIndex: 0
+    })
+
+    expect(dbModule.db.query).toHaveBeenCalledTimes(1)
+    expect(query.mock.calls[0][0]).not.toContain('record._from IN')
+    expect(query.mock.calls[0][0]).toContain('PMID:12345')
+  })
+
+  it('throws BAD_REQUEST if no identifying property is provided at all', async () => {
+    const input = { page: 0 } as any
     await expect(
       variantsDrugsRouters.drugsFromVariants({
         input, ctx: {}, type: 'query', path: '', getRawInput: async () => input, signal: undefined, batchIndex: 0
