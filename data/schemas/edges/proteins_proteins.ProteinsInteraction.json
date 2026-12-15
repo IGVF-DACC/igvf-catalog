@@ -70,6 +70,7 @@
             "comigration in non denaturing gel electrophoresis",
             "comigration in sds page",
             "competition binding",
+            "complemented donor-acceptor resonance energy transfer",
             "confocal microscopy",
             "cosedimentation",
             "cosedimentation in solution",
@@ -97,6 +98,7 @@
             "enzymatic footprinting",
             "enzymatic study",
             "enzyme linked immunosorbent assay",
+            "equilibrium dialysis",
             "experimental interaction detection",
             "far western blotting",
             "field flow fractionation",
@@ -116,6 +118,7 @@
             "gdp/gtp exchange assay",
             "glycosylase assay",
             "gtpase assay",
+            "holdup assay",
             "homogeneous time resolved fluorescence",
             "hydroxylase assay",
             "imaging technique",
@@ -139,9 +142,12 @@
             "light scattering",
             "lipoprotein cleavage assay",
             "luminescence based mammalian interactome mapping",
+            "luminiscence technology",
+            "mammalian membrane two hybrid",
             "mammalian protein protein interaction trap",
             "mass spectrometry studies of complexes",
             "mass spectrometry study of hydrogen/deuterium exchange",
+            "membrane yeast two hybrid",
             "methyltransferase assay",
             "methyltransferase radiometric assay",
             "microscale thermophoresis",
@@ -151,6 +157,7 @@
             "neddylase assay",
             "nuclear magnetic resonance",
             "nuclease assay",
+            "nucleotide exchange assay",
             "oxidase assay",
             "oxidoreductase assay",
             "p8 filamentous phage display",
@@ -184,6 +191,7 @@
             "saturation binding",
             "scanning electron microscopy",
             "scintillation proximity assay",
+            "silicon nanowire field-effect transistor",
             "small angle neutron scattering",
             "solid phase assay",
             "solid state nmr",
@@ -199,6 +207,7 @@
             "tandem affinity purification",
             "thermal shift binding",
             "three hybrid",
+            "total internal reflection fluorescence spectroscopy",
             "tox-r dimerization assay",
             "transcriptional complementation assay",
             "transmission electron microscopy",
@@ -259,6 +268,7 @@
             "comigration in non denaturing gel electrophoresis": "A method allowing the detection of strong interactions between two or more molecules as running, all of them, within a single band in a non-denaturing gel.",
             "comigration in sds page": "A method allowing the detection of strong interactions between two or more molecules as running, all of them, within a single band in a denaturing gel.",
             "competition binding": "Competitive binding experiments measure equilibrium binding of a single concentration of ligand at various concentrations of an unlabeled competitor. Analysis of these data gives the affinity of the receptor for the competitor.",
+            "complemented donor-acceptor resonance energy transfer": "Quantifies the BRET between a pair of participants bearing complementation tags and a participant tagged with a bioluminescent enzyme or a fluorescent tag. Interaction between the pair of participants leads to reconstruction of the bioluminescent enzyme/fluorescent protein, generating the signal used to detect the interaction.",
             "confocal microscopy": "A confocal is a standard epifluorescence microscope with improvement essentially coming from the rejection of out-of-focus light interference. Confocal imaging system achieves this by two strategies: a) by illuminating a single point of the specimen at any one time with a focused beam, so that illumination intensity drops off rapidly and b) by the use of blocking a pinhole aperture in a conjugate focal plane to the specimen so that light emitted away from the point in the specimen being illuminated is blocked from reaching the detector. Only the light from the single point illuminated of the specimen passing through the image pinhole is detected by a photodetector. Usually a computer is used to control the sequential scanning of the sample and to assemble the image for display onto a video screen.",
             "cosedimentation": "Separation of a mixture of molecules under the influence of a force such as artificial gravity. Molecules sedimenting together are assumed to interact.",
             "cosedimentation in solution": "The ultracentrifuge can be used to characterise and/or purify macromolecules in solution according to their mass and hydrodynamic properties. Sedimentation studies provide information about the molecular weight and shape of a molecule. It is also possible to measure the association state of the sample. Both the mass of a molecule and its shape, that influences the friction forces and diffusion that counterbalances gravity, determine the sedimentation speed.",
@@ -286,6 +296,7 @@
             "enzymatic footprinting": "Binding sites are identified by altered reactivity of a complex to an enzymatic probe compared to the unbound molecules. Residues in close contact with the binding partner are protected from cleavage by the enzyme. When these enzymes are administrated to intact cells, the pattern of protection from the probes identifies the location of DNA-protein or protein-protein interactions in vivo.",
             "enzymatic study": "Participants are enzyme or substrate in a biochemical reaction.",
             "enzyme linked immunosorbent assay": "Following non-covalent binding of a purified primary ligand to a solid phase, a blocking reagent is added to prevent any non-specific binding. A specific antigen is then allowed to bind to the primary ligand. Unbound antigen is removed by washing and a secondary antibody conjugated to an enzyme (e.g. horseradish peroxidase) is added. Following a washing step to remove unbound secondary ligand, the extent to which a chromogenic substrate (e.g. 3,3', 5,5' tetramethyl benzidine chromogen [TMB]) is converted to a soluble coloured product by the conjugated enzyme in a given time is determined by spectrophotometry using a standard microplate absorbance reader. A similar type of approach can be utilized to detect enzymatic activities. The substrate, attached to a solid phase is incubated in the presence of the enzyme and the enzymatic modification is monitored by an antibody that is specific for the modified substrate (for instance a phosphorylated protein).",
+            "equilibrium dialysis": "Two chambers holding receptor and ligand are separated by a dialysis membrane that the ligand can cross freely; the higher the affinity of the interaction, the higher the concentration of ligand that ends up bound to the receptor at equilibrium.",
             "experimental interaction detection": "Methods based on laboratory experiments to determine an interaction.",
             "far western blotting": "Proteins are fractionated by PAGE (SDS-polyacrylamide gel electrophoresis), transferred to a nitrocellulose membrane and tested for the ability to bind to a protein, a peptide, or any other ligand. Cell lysates can also be fractionated before gel electrophoresis to increase the sensitivity of the method for detecting interactions with rare proteins. Denaturants are removed during the blotting procedure, which allows many proteins to recover (or partially recover) activity. However, if biological activity is not recoverable, the proteins can be fractionated by a non denaturing gel system. This variation of the method eliminates the problem of activity regeneration and allows the detection of binding when the presence of a protein complex is required for binding. The protein probe can be prepared by any one of several procedures, while fusion affinity tags greatly facilitate purification. Synthesis in E. coli with a GST fusion, epitope tag, or other affinity tag is most commonly used. The protein of interest can then be radioactively labelled, biotinylated, or used in the blotting procedure as an unlabeled probe that is detected by a specific antibody.",
             "field flow fractionation": "A separation technique where a field is applied to a mixture perpendicular to the mixtures flow. The filed can be graviational, centrifugal, magnetic or a cross flow of fluids.",
@@ -305,6 +316,7 @@
             "gdp/gtp exchange assay": "Experiments monitoring interactions of GTP-GDP exchange factors with their cognate GTPases.",
             "glycosylase assay": "Measurement of the covalently attachment of glycosyl residues to one or more monomeric units in a polypeptide, polynucleotide, polysaccharide, or other biological polymer.",
             "gtpase assay": "Measures the catalysis of the reaction: GTP + H2O = GDP + phosphate.",
+            "holdup assay": "A method for high-throughput measurement of protein-ligand binding affinities. A resin is saturated at high concentration with either a control or a bait molecule, then incubated with a prey solution; the relative depletion of each prey from the unbound fraction, compared to the control, is used to calculate dissociation constants.",
             "homogeneous time resolved fluorescence": "Methods based on the exceptionally long fluorescence lifetime characteristics of certain fluorophores, which allows the elimination of the effects of background fluorescence. Uses nonradiative energy transfer or quenching between fluorescent lanthanide chelates and different acceptors to measure reaction rates.",
             "hydroxylase assay": "Measurement of the irreversible introduction of a hydroxyl group that can affect K,P,Y or R residues.",
             "imaging technique": "Methods that provide images of molecules at various resolution depending on the technology used.",
@@ -328,9 +340,12 @@
             "light scattering": "Dynamic and static laser light scattering probes the size, shape, and structure of biological macromolecules or of their assemblies. A beam is focused on an optically clear cylindrical cell containing the sample. Most of the light passes directly through the sample. A small portion of the light is scattered; the scattered light intensity containing information about the scattering particle is detected at an angle (typically in the range 15-180degrees) from the direction of the incident beam.",
             "lipoprotein cleavage assay": "The cleavage of a lipid molecule from a larger biomolecule.",
             "luminescence based mammalian interactome mapping": "This strategy uses a luciferase enzyme fused to proteins of interest, which are then coexpressed with individual epitope-tagged partners in mammalian cells. Their interactions are determined by performing an enzymatic assay on anti-tag immunoprecipitates.",
+            "luminiscence technology": "Techniques based upon the measurement of the emission of one or more photons in a bioluminescent reaction, typically catalyzed by photoproteins or luciferases.",
+            "mammalian membrane two hybrid": "A membrane bait protein is tagged with the C-terminal half of ubiquitin (Cub) and a chimeric transcription factor, and a cytosolic or membrane-bound prey is tagged with the N-terminal half of ubiquitin (Nub). Upon interaction of bait and prey, the split halves form pseudoubiquitin, which is recognized by cytosolic deubiquitinating enzymes, resulting in cleavage of the transcription factor and expression of a reporter gene.",
             "mammalian protein protein interaction trap": "The MAPPIT(mammalian protein-protein interaction Trap) is a screening method for protein-protein interaction in mammalian cells, based on the reconstitution of a membrane STAT (signal transducers and activators of transcription) receptor. The bait protein is fused to a STAT recruitment-deficient receptor and the prey protein to a functional STAT recruitment sites. In such a configuration, a given baitprey interaction restores a STAT-dependent responses leading to the expression of a reporter gene. This system, enable to demonstrate not only protein interaction but also modification-independent and tyrosine phosphorylation- dependent interactions.",
             "mass spectrometry studies of complexes": "Mass spectrometric approaches to the study of macromolecular complexes permits the identification of subunit stoichiometry and transient associations. By preserving complexes intact in the mass spectrometer, mass measurement can be used for monitoring changes in different experimental conditions, or to investigate how variations of collision energy affect their dissociation.",
             "mass spectrometry study of hydrogen/deuterium exchange": "Mass spectroscopy based measurement of the rate and/or extent of the hydrogen/deuterium exchange.",
+            "membrane yeast two hybrid": "A variant of the yeast two hybrid assay specifically developed to assay interactions of membrane proteins, which cannot be assayed by the traditional nucleus-based method, with cytosolic or membrane-bound partners.",
             "methyltransferase assay": "Measures the catalysis of the transfer of a methyl group to an acceptor molecule.",
             "methyltransferase radiometric assay": "Measures the transfer of a radiolabelled methyl group of a donor, for example S-adenosyl-L-methionine (SAM) to a carboxyl group of an acceptor.",
             "microscale thermophoresis": "Measurement of the directed movement of particles in a microscopic temperature gradient. Any change of the hydration shell of biomolecules due to changes in their structure/conformation results in a relative change of movement along the temperature gradient and is used to determine binding affinities, binding kinetics and activity kinetics. Events such as the phosphorylation of a protein or the binding of small molecules to a target can be monitored.",
@@ -340,6 +355,7 @@
             "neddylase assay": "Measurement of a reversible reaction that create a covalent bond between a Glycine residue of an ubiquitine like NEDD8 protein and a lysine residue of the target.",
             "nuclear magnetic resonance": "Nuclear magnetic resonance (NMR) is an effect whereby magnetic nuclei in a magnetic field absorb and re-emit electromagnetic (EM) energy. Certain atomic nuclei, and in particular hydrogen, have a magnetic moment or spin; i.e., they have an intrinsic magnetisation, like a bar magnet. The spin aligns along the strong magnetic field, but can be changed to a misaligned excited state in response to applied radio frequency (RF) pulses of electromagnetic radiation. When the excited hydrogen nuclei relax to their aligned state, they emit RF radiation, which can be measured and displayed as a spectrum. The nature of the emitted radiation depends on the environment of each hydrogen nucleus, and if one nucleus is excited, it will influence the absorption and emission of radiation by other nuclei that lie close to it. It is consequently possible, by an ingenious elaboration of the basic NMR technique known as two-dimensional NMR, to distinguish the signals from hydrogen nuclei in different amino acid residues and to identify and measure the small shifts in these signals that occur when these hydrogen nuclei lie close enough to interact: the size of such a shift reveals the distance between the interacting pair of hydrogen atoms. In this way NMR can give information about the distances between the parts of the interacting molecule. NMR provides information about interacting atoms thereby permitting to obtain information about macromolecular structure and molecular interactions.",
             "nuclease assay": "Measures the cleavage of phosphodiesterase bonds between the nucleotide subunits of nucleic acids.",
+            "nucleotide exchange assay": "Experiments monitoring interactions of nucleotide exchange factors with their cognate nucleotidases.",
             "oxidase assay": "Enzymatic oxido-reductions where only O2 is an acceptor of hydrogen or electrons",
             "oxidoreductase assay": "Catalysis of oxido-reductions. The substrate oxidized is regarded as the hydrogen or electron donor. The classification is based on 'donor:acceptor oxidoreductase'. The common name is 'dehydrogenase', wherever this is possible; as an alternative, 'acceptor reductase' can be used. 'Oxidase' is used only where O2 is an acceptor.",
             "p8 filamentous phage display": "pVIII is the major coat protein of filamentous phage. Its amino-terminus is exposed to solvent and tolerates the insertion of relatively large peptide fragments. By inserting the peptide coding sequence into the phage copy of the pVIII gene up to 3000 copies of the hybrid proteins can be displayed along the phage capsid. Alternatively the hybrid protein can be encoded on a phagemid that is incorporated in a virus like particle by infection with a helper phage. In this latter case one obtains a chimeric capsid where hybrid proteins are interspersed at different density in an otherwise wild type coat. Because of the high copy number pVIII display is also referred to as high valency display.",
@@ -373,6 +389,7 @@
             "saturation binding": "Saturation binding experiments measure specific ligand binding at equilibrium at various concentrations of the ligand. Analysis of these data can determine receptor number and affinity.",
             "scanning electron microscopy": "A type of electron microscope that images the sample surface by scanning it with a high-energy beam of electrons in a raster scan pattern. The electrons interact with the atoms that make up the sample producing signals that contain information about the sample's surface topography, composition and other properties such as electrical conductivity.",
             "scintillation proximity assay": "SPA relies upon the fact that a beta particle emitted from a radioisotope decay can excite a fluorophore only when it is at a very short distance in water solution (few micrometers). The ligand is labelled with a radioactive atom and its potential partner is fixed to fluorophore containing beads, the emitted fluorescence proving their interaction can be measured in a scintillation counter. The scintillator measures only the amount of bound radiolabelled ligand. Competition experiment with cold competitor can be done to estimate the binding affinities (50% inhibitory concentration [IC50], cold ligand versus labelled ligand). Loss of signal can also be used to measure substrate cleavage by an enzyme, and labelled antibodies used to titrate the degree of modified residue present.",
+            "silicon nanowire field-effect transistor": "Measures selective electrical response to molecules binding to the immobilised bait.",
             "small angle neutron scattering": "During a SANS experiment a beam of neutrons is directed at a sample. The neutrons are elastically scattered by a sample and the resulting scattering pattern is analyzed to provide information about the size, shape and orientation of some component of the sample.",
             "solid phase assay": "Assay where at least one molecule under analysis is bound to a solid surface, such as a microplate wall or the sides of a tube, the other reactants being free in solution.",
             "solid state nmr": "Solid-state NMR (ssNMR) does not require that the sample be soluble or form a crystal, and the approach can be used to study molecules larger than 100 kD. Solid-state NMR spectra are very broad, as the full effects of anisotropic or orientation-dependent interactions are observed in the spectrum.",
@@ -388,6 +405,7 @@
             "tandem affinity purification": "Tandem affinity purification allows rapid purification under native conditions of complexes, even when expressed at their natural level. Prior knowledge of complex composition or function is not required. The TAP method requires fusion of the a multiple tag, either N- or C-terminally, to the target (or bait) protein of interest. The multiple tag allows two steps purification steps ensuring a highly selective complex purification.",
             "thermal shift binding": "Ligand binding to a target protein can stabilize a protein's native state, as shown in the increase of the bound protein's melting temperature. The midpoint of the melting curve of a protein will increase in the presence of ligands that bind more tightly to the native state than the unfolded state.",
             "three hybrid": "Group of methods based on complementation assay where a third participant is shown to be necessary for the binding of a given bait prey pair. The molecule fused to the DNA binding domain is the bait, that fused to the transcriptional activator is the prey.",
+            "total internal reflection fluorescence spectroscopy": "Used to study surface-associated interactions at the molecular level. The evanescent field from an internally reflected excitation source selectively excites fluorescent molecules on or near a surface.",
             "tox-r dimerization assay": "This assay allow identification of interactions in the inner membrane of E. coli. by using a chimeric construct ToxR-TM-MBP composed of the N-terminal DNA binding/transcriptional activation domain of ToxR (a dimerization dependant transcription factor) fused to a transmembrane domain of interest (TM) and a monomeric periplasmic anchor (the maltose binding protein). Association of the two TM results in the ToxR-mediated activation of a reporter gene such as CAT (chloroamphenicol acetyltransferase activity). The level of CAT expression indicates the strength of TM association. CAT expression can then be tested and quantify by measuring CAM resistance with disk diffusion assay or CAT activity assays on cell-free extracts.",
             "transcriptional complementation assay": "Protein complementation assay performed by dissecting a transcription factor activity (DNA binding domain and transcription activation domain) its restoration through the two hybrid proteins interaction that lead to a reporter gene expression.",
             "transmission electron microscopy": "Microscopy technique in which a beam of electrons is transmitted through a sample to form an image. Samples can be purified molecules, for which no staining is required in order to detect interaction, or tissue/cells. In the latter case, during the treatment for microscope analysis a tissue section is incubated with high-specificity antibodies coupled to heavy metals (e.g. gold). Any tissue section can then be analysed by electron microscopy to localise the target proteins within the cell. This method supports very high resolution colocalisation of different molecules in a cell.",
@@ -633,13 +651,13 @@
         "pmids": {
           "title": "PubMed IDs",
           "type": "array",
-          "description": "Pubmed identifiers.",
+          "description": "Pubmed identifiers. A small number of BioGRID/IntAct rows cite a bioRxiv/medRxiv preprint instead of a PubMed-indexed publication - those are carried as a 'DOI:' suffixed entry rather than a numeric PMID.",
           "example": [
             "http://pubmed.ncbi.nlm.nih.gov/23836931"
           ],
           "items": {
             "type": "string",
-            "pattern": "^http://pubmed\\.ncbi\\.nlm\\.nih\\.gov/(?:unassigned)?[0-9]+$"
+            "pattern": "^http://pubmed\\.ncbi\\.nlm\\.nih\\.gov/(?:(?:unassigned)?[0-9]+|DOI:\\S+)$"
           }
         },
         "organism": {
@@ -671,6 +689,15 @@
           }
         },
         "method": {
+          "$ref": "../mixins.json#/method",
+          "enum": [
+            "protein-protein interaction"
+          ]
+        },
+        "experimental_detail": {
+          "title": "Experimental Detail",
+          "type": "string",
+          "description": "PSI-MI interaction type(s) for this pair, joined by ', ' when there is more than one.",
           "enum": [
             "acetylation reaction",
             "acetylation reaction, direct interaction",
@@ -679,6 +706,7 @@
             "adp ribosylation reaction, direct interaction, enzymatic reaction",
             "ampylation reaction",
             "association",
+            "association, cleavage reaction",
             "association, colocalization",
             "association, colocalization, direct interaction, physical association",
             "association, colocalization, physical association",
@@ -697,8 +725,10 @@
             "cleavage reaction, enzymatic reaction",
             "cleavage reaction, protein cleavage",
             "colocalization",
+            "colocalization, dephosphorylation reaction",
             "colocalization, direct interaction",
             "colocalization, direct interaction, physical association",
+            "colocalization, oxidoreductase activity electron transfer reaction",
             "colocalization, physical association",
             "covalent binding",
             "covalent binding, direct interaction",
@@ -711,6 +741,7 @@
             "dephosphorylation reaction, direct interaction",
             "dephosphorylation reaction, physical association",
             "deubiquitination reaction",
+            "deubiquitination reaction, direct interaction",
             "direct interaction",
             "direct interaction, disulfide bond",
             "direct interaction, enzymatic reaction",
@@ -745,6 +776,7 @@
             "physical association",
             "physical association, proximity",
             "physical association, self interaction",
+            "physical association, ubiquitination reaction",
             "protein cleavage",
             "proximity",
             "putative self interaction",
@@ -795,6 +827,7 @@
             "comigration in non denaturing gel electrophoresis",
             "comigration in sds page",
             "competition binding",
+            "complemented donor-acceptor resonance energy transfer",
             "confocal microscopy",
             "cosedimentation",
             "cosedimentation in solution",
@@ -822,6 +855,7 @@
             "enzymatic footprinting",
             "enzymatic study",
             "enzyme linked immunosorbent assay",
+            "equilibrium dialysis",
             "experimental interaction detection",
             "far western blotting",
             "field flow fractionation",
@@ -841,6 +875,7 @@
             "gdp/gtp exchange assay",
             "glycosylase assay",
             "gtpase assay",
+            "holdup assay",
             "homogeneous time resolved fluorescence",
             "hydroxylase assay",
             "imaging technique",
@@ -864,9 +899,12 @@
             "light scattering",
             "lipoprotein cleavage assay",
             "luminescence based mammalian interactome mapping",
+            "luminiscence technology",
+            "mammalian membrane two hybrid",
             "mammalian protein protein interaction trap",
             "mass spectrometry studies of complexes",
             "mass spectrometry study of hydrogen/deuterium exchange",
+            "membrane yeast two hybrid",
             "methyltransferase assay",
             "methyltransferase radiometric assay",
             "microscale thermophoresis",
@@ -876,6 +914,7 @@
             "neddylase assay",
             "nuclear magnetic resonance",
             "nuclease assay",
+            "nucleotide exchange assay",
             "oxidase assay",
             "oxidoreductase assay",
             "p8 filamentous phage display",
@@ -909,6 +948,7 @@
             "saturation binding",
             "scanning electron microscopy",
             "scintillation proximity assay",
+            "silicon nanowire field-effect transistor",
             "small angle neutron scattering",
             "solid phase assay",
             "solid state nmr",
@@ -924,6 +964,7 @@
             "tandem affinity purification",
             "thermal shift binding",
             "three hybrid",
+            "total internal reflection fluorescence spectroscopy",
             "tox-r dimerization assay",
             "transcriptional complementation assay",
             "transmission electron microscopy",
@@ -953,8 +994,8 @@
         },
         "source_url": {
           "enum": [
-            "https://data.igvf.org/reference-files/IGVFFI4317VDGK",
-            "https://data.igvf.org/reference-files/IGVFFI1165YVBA"
+            "https://data.igvf.org/reference-files/IGVFFI2510BSRB",
+            "https://data.igvf.org/reference-files/IGVFFI5875AQTH"
           ]
         },
         "files_filesets": {
@@ -971,13 +1012,14 @@
         "pmids",
         "organism",
         "molecular_function",
+        "experimental_detail",
         "files_filesets"
       ],
       "additionalProperties": false
     }
   ],
   "accessible_via": {
-    "return": "_from, _to, detection_method, detection_method_code, interaction_type, interaction_type_code, confidence_value_biogrid, confidence_value_intact, source, pmids, organism, name, method, label, class, source_url, files_filesets"
+    "return": "_from, _to, detection_method, detection_method_code, interaction_type, interaction_type_code, confidence_value_biogrid, confidence_value_intact, source, pmids, organism, name, method, experimental_detail, label, class, source_url, files_filesets"
   },
   "db_collection_name": "proteins_proteins"
 }

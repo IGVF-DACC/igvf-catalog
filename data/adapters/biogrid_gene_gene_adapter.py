@@ -24,6 +24,7 @@ class GeneGeneBiogrid(BaseAdapter):
     ALLOWED_LABELS = ['human_gene_gene_biogrid', 'mouse_gene_gene_biogrid']
     INTERACTION_MI_CODE_PATH = './data_loading_support_files/Biogrid_gene_gene/psi-mi.obo'
     COLLECTION_LABEL = 'genetic interference'
+    METHOD = 'genetic interaction'
 
     def __init__(self, filepath, label='human_gene_gene_biogrid', writer: Optional[Writer] = None, validate=False, **kwargs):
         self.file_accession = get_file_accession(filepath)
@@ -75,14 +76,18 @@ class GeneGeneBiogrid(BaseAdapter):
                     continue
 
                 pmid_url = 'http://pubmed.ncbi.nlm.nih.gov/'
-                pmids = [pmid.replace("'", '') for pmid in row[2].replace(
-                    '[', '').replace(']', '').split(', ')]
+                # Source rows sometimes repeat the same (often 'unassigned...') pmid several
+                # times in a row - dedupe here, before it feeds both the _key hash and the
+                # output field, so the key isn't sensitive to an arbitrary duplicate count.
+                pmids = list(dict.fromkeys(
+                    pmid.replace("'", '') for pmid in row[2].replace(
+                        '[', '').replace(']', '').split(', ')))
 
                 # look up the full name of MI code in column 7 from obo file, instead of loading from column 6
                 interaction_type_code = row[6].split('; ')
                 interaction_type = sorted([self.MI_code_mapping.get(
                     code) for code in interaction_type_code])
-                collection_method = ', '.join(interaction_type)
+                experimental_detail = ', '.join(interaction_type)
                 # there are some cases where one protein -> multiple genes
                 genes_1 = self.protein_gene_mapping.get(row[0])
                 genes_2 = self.protein_gene_mapping.get(row[1])
@@ -115,8 +120,8 @@ class GeneGeneBiogrid(BaseAdapter):
                             'pmids': [pmid_url + pmid for pmid in pmids],
                             'name': 'interacts with',
                             'inverse_name': 'interacts with',
-                            'molecular_function': 'ontology_terms/GO_0005515',
-                            'method': collection_method,
+                            'method': GeneGeneBiogrid.METHOD,
+                            'experimental_detail': experimental_detail,
                             'label': self.COLLECTION_LABEL,
                             'class': self.collection_class,
                             'source_url': self.source_url,
