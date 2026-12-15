@@ -3425,7 +3425,7 @@ TopLD.variants:
   pypy3: false
   datafiles: *topld_datafiles # same (ancestry, chr) -> (annotation, LD) file manifest as "TopLD.topld_linkage_disequilibrium" above
 
-# Example: python3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI0629IIQU.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_VAMP_IGVFFI0629IIQU.jsonl --label coding_variants_phenotypes --phenotype_term OBA_0000128
+# Example: python3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI0629IIQU.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_VAMP_IGVFFI0629IIQU.jsonl --label coding_variants_phenotypes --phenotype_term BAO_0040014
 # Example: python3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI9355QMWI.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_VAMP_MultiSTEP_IGVFFI9355QMWI.jsonl --label coding_variants_phenotypes --phenotype_term GO_0017187
 # New analysis sets loaded with phenotype_term BAO_0040014 (protein abundance) rather than
 # OBA_0000128 (protein stability), used by the earlier CYP2C19/G6PD files above.
