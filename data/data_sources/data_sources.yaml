@@ -1543,20 +1543,20 @@ GencodeStructure.transcript_contains_gene_structure:
   datafiles:
     - https://api.data.igvf.org/reference-files/IGVFFI7217ZMJZ/@@download/IGVFFI7217ZMJZ.gtf.gz # Homo sapiens GRCh38 GENCODE v43 genome
 
-# Example: python3 data_parser.py --adapter GeneGeneBiogrid --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI5875AQTH.csv --output-bucket-key genes_genes/genes_genes_IGVFFI5875AQTH.jsonl --label human_gene_gene_biogrid
+# Example: python3 data_parser.py --adapter GeneGeneBiogrid --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI2510BSRB.csv --output-bucket-key genes_genes/genes_genes_IGVFFI2510BSRB.jsonl --label human_gene_gene_biogrid
 GeneGeneBiogrid.human_gene_gene_biogrid:
   collection: genes_genes
-  command: python3 data_parser.py --adapter GeneGeneBiogrid --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --output-bucket-key genes_genes/genes_genes_IGVFFI5875AQTH.jsonl --label human_gene_gene_biogrid
+  command: python3 data_parser.py --adapter GeneGeneBiogrid --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --output-bucket-key genes_genes/genes_genes_IGVFFI2510BSRB.jsonl --label human_gene_gene_biogrid
   datafiles:
-    - https://api.data.igvf.org/reference-files/IGVFFI5875AQTH/@@download/IGVFFI5875AQTH.csv.gz # merged_PPI.UniProt.csv.gz # BioGRID
+    - https://api.data.igvf.org/reference-files/IGVFFI2510BSRB/@@download/IGVFFI2510BSRB.csv.gz # merged_PPI.UniProt.csv.gz # BioGRID (supersedes archived IGVFFI4317VDGK)
 
-# Example: pypy3 data_parser.py --adapter GeneGeneBiogrid --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI1165YVBA.csv --output-bucket-key mm_genes_mm_genes/mm_genes_mm_genes_IGVFFI1165YVBA.jsonl --label mouse_gene_gene_biogrid
+# Example: pypy3 data_parser.py --adapter GeneGeneBiogrid --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI5875AQTH.csv --output-bucket-key mm_genes_mm_genes/mm_genes_mm_genes_IGVFFI5875AQTH.jsonl --label mouse_gene_gene_biogrid
 GeneGeneBiogrid.mouse_gene_gene_biogrid:
   collection: mm_genes_mm_genes
   pypy3: true
-  command: pypy3 data_parser.py --adapter GeneGeneBiogrid --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --output-bucket-key mm_genes_mm_genes/mm_genes_mm_genes_IGVFFI1165YVBA.jsonl --label mouse_gene_gene_biogrid
+  command: pypy3 data_parser.py --adapter GeneGeneBiogrid --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --output-bucket-key mm_genes_mm_genes/mm_genes_mm_genes_IGVFFI5875AQTH.jsonl --label mouse_gene_gene_biogrid
   datafiles:
-    - https://api.data.igvf.org/reference-files/IGVFFI1165YVBA/@@download/IGVFFI1165YVBA.csv.gz # merged_PPI_mouse.UniProt.csv.gz
+    - https://api.data.igvf.org/reference-files/IGVFFI5875AQTH/@@download/IGVFFI5875AQTH.csv.gz # merged_PPI_mouse.UniProt.csv.gz (supersedes archived IGVFFI1165YVBA)
 
 # Gene programs: definitions, membership, regulation, and targeted elements, and program/regulator correlations.
 GenePrograms.gene_program:
@@ -2778,23 +2778,23 @@ pQTL.variants:
   datafiles:
     - https://api.data.igvf.org/reference-files/IGVFFI2053GDNI/@@download/IGVFFI2053GDNI.csv.gz # pQTL_UKB.csv.gz
 
-#          pypy3 data_parser.py --adapter ProteinsInteraction --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI5875AQTH.csv --output-bucket-key proteins_proteins/proteins_proteins_human_IGVFFI5875AQTH.jsonl --label protein_protein_human
+# Example: pypy3 data_parser.py --adapter ProteinsInteraction --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI2510BSRB.csv --output-bucket-key proteins_proteins/proteins_proteins_human_IGVFFI2510BSRB.jsonl --label protein_protein_human
 ProteinsInteraction.protein_protein_human:
   collection: proteins_proteins
   params:
     - label
-  command: pypy3 data_parser.py --adapter ProteinsInteraction --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --output-bucket-key proteins_proteins/proteins_proteins_human_IGVFFI5875AQTH.jsonl --label protein_protein_human
+  command: pypy3 data_parser.py --adapter ProteinsInteraction --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --output-bucket-key proteins_proteins/proteins_proteins_human_IGVFFI2510BSRB.jsonl --label protein_protein_human
   datafiles:
-    - https://api.data.igvf.org/reference-files/IGVFFI5875AQTH/@@download/IGVFFI5875AQTH.csv.gz # merged_PPI.UniProt.csv.gz
+    - https://api.data.igvf.org/reference-files/IGVFFI2510BSRB/@@download/IGVFFI2510BSRB.csv.gz # merged_PPI.UniProt.csv.gz (supersedes archived IGVFFI4317VDGK)
 
-# Example: pypy3 data_parser.py --adapter ProteinsInteraction --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI1165YVBA.csv --output-bucket-key proteins_proteins/proteins_proteins_mouse_IGVFFI1165YVBA.jsonl --label protein_protein_mouse
+# Example: pypy3 data_parser.py --adapter ProteinsInteraction --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI5875AQTH.csv --output-bucket-key proteins_proteins/proteins_proteins_mouse_IGVFFI5875AQTH.jsonl --label protein_protein_mouse
 ProteinsInteraction.protein_protein_mouse:
   collection: proteins_proteins
   params:
     - label
-  command: pypy3 data_parser.py --adapter ProteinsInteraction --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --output-bucket-key proteins_proteins/proteins_proteins_mouse_IGVFFI1165YVBA.jsonl --label protein_protein_mouse
+  command: pypy3 data_parser.py --adapter ProteinsInteraction --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --output-bucket-key proteins_proteins/proteins_proteins_mouse_IGVFFI5875AQTH.jsonl --label protein_protein_mouse
   datafiles:
-    - https://api.data.igvf.org/reference-files/IGVFFI1165YVBA/@@download/IGVFFI1165YVBA.csv.gz # merged_PPI_mouse.UniProt.csv.gz
+    - https://api.data.igvf.org/reference-files/IGVFFI5875AQTH/@@download/IGVFFI5875AQTH.csv.gz # merged_PPI_mouse.UniProt.csv.gz (supersedes archived IGVFFI1165YVBA)
 
 # Example: python3 data_parser.py --adapter Reactome --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI7082TATW.txt --output-bucket-key genes_pathways/genes_pathways_IGVFFI7082TATW.jsonl --label genes_pathways
 Reactome.genes_pathways:

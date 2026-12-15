@@ -62,6 +62,25 @@ UNCONFIRMED_SYSTEMS = {
     'Surface Display', 'Thermal Shift Assay', 'Cross-Linking-MS (XL-MS)',
 }
 
+# Genetic (Experimental System Type == 'genetic') rows: detection method is uniformly
+# 'genetic interference' / MI:0254; interaction type is the specific "(sensu BioGRID)" term,
+# confirmed against this repo's own psi-mi.obo and genes_genes.GeneGeneBiogrid.json enum.
+# GeneGeneBiogrid reads these rows directly out of this same merged PPI file (filtering on
+# detection method == 'genetic interference'), so they must be kept, not dropped.
+BIOGRID_GENETIC_MAP = {
+    'Dosage Growth Defect': ('genetic interference', 'MI:0254', 'dosage growth defect (sensu BioGRID)', 'MI:2378'),
+    'Dosage Lethality': ('genetic interference', 'MI:0254', 'dosage lethality (sensu BioGRID)', 'MI:2377'),
+    'Dosage Rescue': ('genetic interference', 'MI:0254', 'dosage rescue (sensu BioGRID)', 'MI:2376'),
+    'Negative Genetic': ('genetic interference', 'MI:0254', 'negative genetic interaction (sensu BioGRID)', 'MI:2373'),
+    'Phenotypic Enhancement': ('genetic interference', 'MI:0254', 'phenotypic enhancement (sensu BioGRID)', 'MI:2368'),
+    'Phenotypic Suppression': ('genetic interference', 'MI:0254', 'phenotypic suppression (sensu BioGRID)', 'MI:2374'),
+    'Positive Genetic': ('genetic interference', 'MI:0254', 'positive genetic interaction (sensu BioGRID)', 'MI:2371'),
+    'Synthetic Growth Defect': ('genetic interference', 'MI:0254', 'synthetic growth defect (sensu BioGRID)', 'MI:2369'),
+    'Synthetic Haploinsufficiency': ('genetic interference', 'MI:0254', 'synthetic haploinsufficiency (sensu BioGRID)', 'MI:2372'),
+    'Synthetic Lethality': ('genetic interference', 'MI:0254', 'synthetic lethality (sensu BioGRID)', 'MI:2370'),
+    'Synthetic Rescue': ('genetic interference', 'MI:0254', 'synthetic rescue (sensu BioGRID)', 'MI:2375'),
+}
+
 ORGANISM_TAXIDS = {'human': '9606', 'mouse': '10090'}
 
 MI_TERM_RE = re.compile(r'psi-mi:"?(MI:\d+)"?\(([^)]*)\)')
@@ -103,10 +122,11 @@ def biogrid_records(path, taxid, limit=None):
 
             exp_system, exp_type = row[11], row[12]
             if exp_type == 'genetic':
-                # Genetic (detection method = 'genetic interference') rows are handled
-                # by a separate gene-gene pipeline downstream, not this PPI merge.
-                counts['dropped_genetic_interference'] += 1
-                continue
+                mapping = BIOGRID_GENETIC_MAP.get(exp_system)
+                if mapping is None:
+                    counts[f'unknown_genetic_system:{exp_system}'] += 1
+                    continue
+                detection_name, detection_code, interaction_name, interaction_code = mapping
             elif exp_type == 'physical':
                 mapping = BIOGRID_PHYSICAL_MAP.get(exp_system)
                 if mapping is None:

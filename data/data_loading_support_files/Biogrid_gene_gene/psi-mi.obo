@@ -14973,3 +14973,9 @@ synonym: "gene reference" EXACT PSI-MI-short []
 xref: reference to the gene producing this interactor. {xref="PMID:14755292"}
 is_a: MI:0353 ! cross-reference type
 created_by: Licata
+
+[Term]
+id: MI:2437
+name: holdup assay
+def: "A method for high-throughput measurement of protein-ligand binding affinities. A resin is saturated at high concentration with either a control or a bait molecule. The loaded resins are incubated with a prey solution containing either individual purified proteins/domains or complex mixtures." [PSI-MI]
+is_a: MI:0045 ! experimental interaction detection
