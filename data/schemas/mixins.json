@@ -84,7 +84,11 @@
   "organism": {
     "title": "Organism",
     "type": "string",
-    "description": "Species this annotation describes."
+    "description": "Species this annotation describes.",
+    "enum": [
+      "Homo sapiens",
+      "Mus musculus"
+    ]
   },
   "p_value": {
     "title": "P-Value",

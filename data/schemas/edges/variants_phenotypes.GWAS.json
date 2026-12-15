@@ -298,6 +298,9 @@
           "title": "Version",
           "type": "string",
           "description": "Open Targets Genetics release this record was taken from.",
+          "enum": [
+            "October 2022 (22.10)"
+          ],
           "example": "October 2022 (22.10)"
         },
         "_key": {
