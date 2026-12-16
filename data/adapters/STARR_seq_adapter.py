@@ -26,6 +26,9 @@ from adapters.writer import Writer
 # chr1	14842	14843	NC_000001.11:14842:G:A	436	+	-0.219595824347398	0.7114327127487537	0.491545045389046	0.528418477843017	0.0	NaN	NaN	0.436	0.0993272	1.37549	-1	G	A
 # chr1	15339	15340	NC_000001.11:15339:G:A	281	+	-0.0406237654350125	0.5472559328836568	0.536230958606232	0.1321046194607542	0.1093490723098078	NaN	NaN	0.281	0.299043	1.69411	-1	A
 # chr1	15445	15446	NC_000001.11:15445:C:A	204	+	-0.0051104102040069	0.6019815261720225	0.4468591321718601	0.2642092389215085	0.2186981446196156	NaN	NaN	0.204	0.427119	2.02552	-1	A
+# Example row from later Reddy STARR-seq files. Same columns as above, with
+# CI_lower_95 and CI_upper_95 already in log2 space:
+# chr1	2680183	2680184	NC_000001.11:2680183:G:C	259	+	0.03890670164723081	78.10129067961512	46.5846161878663	0.0	14.62159016067084	NaN	NaN	0.259	-0.9995499493514934	1.7546652031351742	-1	G	C
 
 
 class STARRseqVariantBiosample(BaseAdapter):
@@ -34,6 +37,13 @@ class STARRseqVariantBiosample(BaseAdapter):
     CHUNK_SIZE = 6500
     # values strictly greater than .9 are considered significant
     THRESHOLD = 0.9
+    # These files already report CI_lower_95/CI_upper_95 in log2 space.
+    LOG2_CI_FILE_ACCESSIONS = frozenset({
+        'IGVFFI8535DLIJ',
+        'IGVFFI9459ILTY',
+        'IGVFFI9737QKFA',
+        'IGVFFI3187SLTG',
+    })
 
     def __init__(
         self,
@@ -183,6 +193,21 @@ class STARRseqVariantBiosample(BaseAdapter):
                     self.validate_doc(variant)
                 self.writer.write(json.dumps(variant) + '\n')
 
+    def _confidence_interval(self, row):
+        """Return CI bounds on the log2 scale used by the catalog."""
+        ci_lower = float(row[14])
+        ci_upper = float(row[15])
+        if self.file_accession in self.LOG2_CI_FILE_ACCESSIONS:
+            return ci_lower, ci_upper
+        if ci_lower <= 0 or ci_upper <= 0:
+            raise ValueError(
+                f'{self.file_accession} has a non-positive CI '
+                f'({ci_lower}, {ci_upper}). Fold-change CIs must be > 0 so they '
+                'can be log2-transformed. If this file already reports log2 CIs, '
+                'add the accession to LOG2_CI_FILE_ACCESSIONS.'
+            )
+        return log2(ci_lower), log2(ci_upper)
+
     def process_edge(self, variant_id_to_row, loaded_variants):
         for variant in variant_id_to_row:
             if variant in loaded_variants:
@@ -190,6 +215,7 @@ class STARRseqVariantBiosample(BaseAdapter):
                     _raw_key = f'{variant}_{self.biosample_term[0].split("/")[1]}_{self.file_accession}'
                     _key = _raw_key if len(_raw_key) < 254 else hashlib.sha256(
                         _raw_key.encode()).hexdigest()
+                    ci_lower, ci_upper = self._confidence_interval(row)
                     edge_props = {
                         '_key': _key,
                         '_from': 'variants/' + variant,
@@ -202,8 +228,8 @@ class STARRseqVariantBiosample(BaseAdapter):
                         'inputCountAlt': float(row[9]),
                         'outputCountAlt': float(row[10]),
                         'postProbEffect': float(row[13]),
-                        'CI_lower_95': log2(float(row[14])),
-                        'CI_upper_95': log2(float(row[15])),
+                        'CI_lower_95': ci_lower,
+                        'CI_upper_95': ci_upper,
                         'significant': float(row[13]) > self.THRESHOLD,
                         'label': self.collection_label,
                         'method': self.method,
