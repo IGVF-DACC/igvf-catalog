@@ -197,10 +197,11 @@ purpose (see below). Python tests: 1096 passed. TS tests: unchanged from baselin
 - [x] **`transcript_type`** (`nodes/mm_transcripts.Gencode.json`): same
       approach, 43 transcript biotypes from vM36, with `enum_descriptions`.
 - [x] **`collections`, `study_sets`** (`nodes/mm_genes.GencodeGene.json`):
-      copied the human `items.enum` lists from `genes.GencodeGene`. Both come
-      from IGVF portal Gene objects (`adapters/gencode_gene_adapter.py`). The
-      adapter only fetches them for human, so mouse values are currently always
-      `null`, which the `["array","null"]` type still allows.
+      added `items.enum` matching `genes.GencodeGene`. Both come from IGVF
+      portal Gene objects (`adapters/gencode_gene_adapter.py`). The adapter only
+      fetches them for human, so mouse values are currently always `null`, which
+      the `["array","null"]` type still allows. `collections` was later expanded
+      to the full portal list (see the follow-ups below).
 - [x] **`collections`** (`nodes/files_filesets.FileFileSet.json`): this field
       means something different here. It holds Catalog collection names, taken
       from the portal's `catalog_collections`. Added `items.enum` with the
@@ -240,14 +241,29 @@ purpose (see below). Python tests: 1096 passed. TS tests: unchanged from baselin
 
 ### Follow-ups found while fixing group A
 
-- [ ] **(owner decision)** `genes.GencodeGene` `collections` enum has `"Morphic"`,
-      but the portal enum spells it `"MorPhiC"`, which is also the spelling in
-      the `study_sets` enum. Check the loaded data and fix the spelling if
-      needed. Also note that the catalog enum lists only 4 of the portal's 37
-      Gene collections.
-- [ ] `collections` description in `genes.GencodeGene` and `mm_genes.GencodeGene`
-      says "...contain the data in this file". It was copied from
-      files_filesets and is wrong for genes.
+- [x] (2026-12-17) `collections` in `genes.GencodeGene` and
+      `mm_genes.GencodeGene` now uses the complete IGVF portal list: 37 values,
+      with the portal's `enum_descriptions` copied verbatim except for one typo
+      fix ("Inlcudes"). Source:
+      `https://api.data.igvf.org/profiles/measurement_set.json`,
+      `properties.collections.items`; the Gene profile has the identical list.
+      This replaces the old 4-value list `["ACMG73","GREGoR","Morphic","StanfordFCC"]`.
+      **Exception, kept on purpose:** the catalog keeps the spelling `"Morphic"`
+      (enum value and `enum_descriptions` key), although the portal value is
+      `"MorPhiC"`, because something may rely on the existing spelling. Effect
+      on the API: the `/genes` `collection` parameter
+      (`src/routers/datatypeRouters/nodes/genes.ts`, `GENE_COLLECTIONS`) now
+      accepts all 37 values, `"Morphic"` included.
+- [ ] **(owner decision)** Spelling mismatch: gene `collections` uses `"Morphic"`,
+      while the portal `collections` enum and the catalog `study_sets` enum use
+      `"MorPhiC"`. `gencode_gene_adapter.py` copies `collections` straight from
+      the portal, so a gene tagged `MorPhiC` would fail validation when
+      `validate=True`. Find out what depends on `"Morphic"` (loaded data, API
+      clients, the frontend) before changing it. When refreshing this list from
+      the portal, keep `"Morphic"` until this is resolved.
+- [x] (2026-12-17) `collections` description in both `*.GencodeGene` schemas
+      changed from the files_filesets wording ("...contain the data in this
+      file") to "IGVF data collections that this gene is part of."
 - [ ] `files_filesets.FileFileSet` `collections`: `minItems: 1` sits inside
       `items`, where it has no effect. Move it to the array level.
 - [ ] Check the wording of the new `IG_LV_gene` `enum_descriptions` entry in
@@ -262,7 +278,10 @@ purpose (see below). Python tests: 1096 passed. TS tests: unchanged from baselin
       regenerate them:
   - mouse biotypes, from the GTF's `gene_type` / `transcript_type` attributes;
   - files_filesets `collections`, from the portal `catalog_collections`;
-  - genes `collections` / `study_sets`.
+  - genes `collections`, from the portal `collections` enum and its
+    `enum_descriptions`, kept identical in `genes` and `mm_genes`;
+  - genes `study_sets`. The portal has no enum for this field (pattern only),
+    so the catalog list has to be derived from the data.
 
   Consider documenting this procedure in `data/schemas/README.md`.
 
