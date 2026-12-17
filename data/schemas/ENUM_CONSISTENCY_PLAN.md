@@ -264,8 +264,12 @@ purpose (see below). Python tests: 1096 passed. TS tests: unchanged from baselin
 - [x] (2026-12-17) `collections` description in both `*.GencodeGene` schemas
       changed from the files_filesets wording ("...contain the data in this
       file") to "IGVF data collections that this gene is part of."
-- [ ] `files_filesets.FileFileSet` `collections`: `minItems: 1` sits inside
-      `items`, where it has no effect. Move it to the array level.
+- [x] `files_filesets.FileFileSet` `collections`: `minItems: 1` sat inside
+      `items`, where it had no effect. It was removed rather than moved to the
+      array level, because `file_fileset_adapter.py` deliberately lets
+      `PseudobulkSet` files through without catalog collections and writes
+      `collections: []`. An array-level `minItems` would make those fail
+      validation.
 - [ ] Check the wording of the new `IG_LV_gene` `enum_descriptions` entry in
       `mm_genes`/`mm_transcripts` against GENCODE/IMGT documentation. The
       GENCODE biotype page lists it only as an IMGT-annotated Ig gene.

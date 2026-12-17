@@ -325,7 +325,6 @@
           "type": "array",
           "items": {
             "type": "string",
-            "minItems": 1,
             "enum": [
               "coding_variants",
               "coding_variants_phenotypes",
