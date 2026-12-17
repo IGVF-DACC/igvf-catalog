@@ -68,3 +68,16 @@ def test_property_level_allof_from_ref_siblings_flattens():
         'enum': ['GenCC'],
         'example': 'GenCC',
     }
+
+
+def test_ref_siblings_in_base_schemas_survive_resolution():
+    # variants.base.json narrows the organism mixin with a sibling enum; that
+    # narrowing must reach every schema built on the base, while a leaf schema
+    # can still override it.
+    from schemas.registry import get_schema
+    human = get_schema('nodes', 'variants', 'Favor')['properties']['organism']
+    assert human['enum'] == ['Homo sapiens']
+    assert human['title'] == 'Organism'
+    mouse = get_schema('nodes', 'mm_variants', 'MPRAAdapter')[
+        'properties']['organism']
+    assert mouse['enum'] == ['Mus musculus']

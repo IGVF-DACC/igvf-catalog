@@ -29,6 +29,11 @@
           "title": "Strand",
           "type": "string",
           "description": "Strand the element is annotated on..",
+          "enum": [
+            "+",
+            "-",
+            "."
+          ],
           "enum_descriptions": {
             "+": "Forward strand of the reference sequence.",
             "-": "Reverse strand of the reference sequence.",

@@ -19,17 +19,7 @@
           "example": "HepG2_DNasePeakNoPromoter1"
         },
         "strand": {
-          "description": "Strand the tile was tested in.",
-          "enum": [
-            "+",
-            "-",
-            "."
-          ],
-          "enum_descriptions": {
-            "+": "Forward strand of the reference sequence.",
-            "-": "Reverse strand of the reference sequence.",
-            ".": "Strand is not recorded or is not applicable."
-          }
+          "description": "Strand the tile was tested in."
         },
         "method": {
           "enum": [

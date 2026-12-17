@@ -19,12 +19,7 @@
           "example": "Bend5_chr4_8201::WT_NA_NA_NA"
         },
         "strand": {
-          "description": "Strand the tile was tested in: '+' or '-', or '.' where the reference sequence design does not record one.",
-          "enum": [
-            "+",
-            "-",
-            "."
-          ]
+          "description": "Strand the tile was tested in: '+' or '-', or '.' where the reference sequence design does not record one."
         },
         "method": {
           "enum": [

@@ -46,6 +46,17 @@ def expand_ref_siblings(schema):
     }
 
 
+def sibling_preserving_loader(uri, **kwargs):
+    """
+    jsonref loader that applies expand_ref_siblings to every referenced document.
+
+    Without this, keywords beside $ref survive only in the top-level schema file;
+    in referenced files (base schemas) jsonref silently drops them, so a base
+    could not narrow a mixin (e.g. variants.base.json restricting organism).
+    """
+    return expand_ref_siblings(jsonref.jsonloader(uri, **kwargs))
+
+
 def merge_allof_schema(schema):
     """
     Merge allOf schemas into a single schema.
@@ -136,7 +147,8 @@ def get_schema(collection_type, collection_name, adapter_name):
     # Preserve keywords beside $ref, then resolve references
     schema = expand_ref_siblings(schema)
     base_uri = f'file://{os.path.dirname(schema_path)}/'
-    resolved_schema = jsonref.replace_refs(schema, base_uri=base_uri)
+    resolved_schema = jsonref.replace_refs(
+        schema, base_uri=base_uri, loader=sibling_preserving_loader)
 
     # Merge allOf if present
     final_schema = merge_allof_schema(resolved_schema)
