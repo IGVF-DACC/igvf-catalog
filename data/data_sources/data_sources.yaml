@@ -3063,7 +3063,7 @@ SGE.variants_phenotypes:
     - https://api.data.igvf.org/tabular-files/IGVFFI1361XVSO/@@download/IGVFFI1361XVSO.tsv.gz
     - https://api.data.igvf.org/tabular-files/IGVFFI3125FMNW/@@download/IGVFFI3125FMNW.tsv.gz
 
-# Example: python3 data_parser.py --adapter STARRseqVariantBiosample --filepath ~/dataset/IGVFFI7903VFKP.tsv --label variant --output-bucket-key variants/starr_seq_variants_IGVFFI7903VFKP.jsonl --output-bucket igvf-catalog-parsed-collections
+# Example: python3 data_parser.py --adapter STARRseqVariantBiosample --filepath ~/dataset/IGVFFI8535DLIJ.bed.gz --label variant --output-bucket-key variants/starr_seq_variants_IGVFFI8535DLIJ.jsonl.gz --output-bucket igvf-catalog-parsed-collections
 STARRseqVariantBiosample.variant:
   collection: variants
   params:
@@ -3090,7 +3090,7 @@ STARRseqVariantBiosample.variant:
     - https://api.data.igvf.org/tabular-files/IGVFFI9737QKFA/@@download/IGVFFI9737QKFA.bed.gz
     - https://api.data.igvf.org/tabular-files/IGVFFI3187SLTG/@@download/IGVFFI3187SLTG.bed.gz
 
-# Example: python3 data_parser.py --adapter STARRseqVariantBiosample --filepath ~/dataset/IGVFFI7903VFKP.tsv --label variant_biosample --output-bucket-key variants_biosamples/starr_seq_variants_biosamples_IGVFFI7903VFKP.jsonl --output-bucket igvf-catalog-parsed-collections
+# Example: python3 data_parser.py --adapter STARRseqVariantBiosample --filepath ~/dataset/IGVFFI8535DLIJ.bed.gz --label variant_biosample --output-bucket-key variants_biosamples/starr_seq_variants_biosamples_IGVFFI8535DLIJ.jsonl.gz --output-bucket igvf-catalog-parsed-collections
 STARRseqVariantBiosample.variant_biosample:
   collection: variants_biosamples
   params:
