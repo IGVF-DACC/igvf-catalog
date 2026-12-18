@@ -19,6 +19,14 @@ mock_bed_data_significant = (
     'NaN\tNaN\t0.95\t0.620196\t4.98262\t-1\tC\tT\n'
 )
 
+# Later STARR-seq files already report CIs in log2 space, including negative bounds.
+mock_bed_data_log2_ci = (
+    'chr1\t2680183\t2680184\tNC_000001.11:2680183:G:C\t259\t+\t'
+    '0.03890670164723081\t78.10129067961512\t46.5846161878663\t0.0\t'
+    '14.62159016067084\tNaN\tNaN\t0.259\t-0.9995499493514934\t'
+    '1.7546652031351742\t-1\tG\tC\n'
+)
+
 
 # mock get_file_fileset_by_accession_in_arangodb so files_fileset data change will not affect the test
 @pytest.fixture
@@ -161,6 +169,79 @@ def test_process_file_variant_biosample_significant_true(
     first_item = json.loads(writer.contents[0])
     assert first_item['postProbEffect'] == 0.95
     assert first_item['significant'] is True
+
+
+@patch('adapters.STARR_seq_adapter.bulk_check_variants_in_arangodb', return_value={'NC_000001.11:2680183:G:C'})
+def test_process_file_variant_biosample_log2_ci_accession(
+        mock_bulk_check, mock_file_fileset, mock_load_variant,
+        mock_seqrepo_and_translator, mock_ontology_term_validator):
+    """Accessions in LOG2_CI_FILE_ACCESSIONS store source CIs without log2()."""
+    mock_load_variant.return_value = ({
+        '_key': 'NC_000001.11:2680183:G:C',
+        'name': 'NC_000001.11:2680183:G:C',
+        'chr': 'chr1',
+        'pos': 2680183,
+        'ref': 'G',
+        'alt': 'C',
+        'variation_type': 'SNP',
+        'spdi': 'NC_000001.11:2680183:G:C',
+        'hgvs': 'NC_000001.11:g.2680184G>C',
+        'organism': 'Homo sapiens',
+        'rsid': [],
+        'qual': '100',
+        'annotations': {},
+        'vrs_digest': 'test_digest',
+        'ca_id': 'CA1234567890'
+    }, None)
+    writer = SpyWriter()
+    adapter = STARRseqVariantBiosample(
+        filepath='./tests/fixtures/IGVFFI8535DLIJ.bed',
+        writer=writer,
+        label='variant_biosample',
+        validate=True,
+    )
+    with patch('builtins.open', mock_open(read_data=mock_bed_data_log2_ci)):
+        adapter.process_file()
+    first_item = json.loads(writer.contents[0])
+    assert first_item['_key'] == 'NC_000001.11:2680183:G:C_EFO_0002067_IGVFFI8535DLIJ'
+    assert first_item['log2FC'] == 0.03890670164723081
+    assert first_item['CI_lower_95'] == -0.9995499493514934
+    assert first_item['CI_upper_95'] == 1.7546652031351742
+    assert first_item['source_url'] == 'https://data.igvf.org/tabular-files/IGVFFI8535DLIJ'
+
+
+@patch('adapters.STARR_seq_adapter.bulk_check_variants_in_arangodb', return_value={'NC_000001.11:2680183:G:C'})
+def test_process_file_variant_biosample_rejects_nonpositive_ci_for_fold_change_files(
+        mock_bulk_check, mock_file_fileset, mock_load_variant,
+        mock_seqrepo_and_translator, mock_ontology_term_validator):
+    """Older STARR-seq files must keep positive fold-change CIs."""
+    mock_load_variant.return_value = ({
+        '_key': 'NC_000001.11:2680183:G:C',
+        'name': 'NC_000001.11:2680183:G:C',
+        'chr': 'chr1',
+        'pos': 2680183,
+        'ref': 'G',
+        'alt': 'C',
+        'variation_type': 'SNP',
+        'spdi': 'NC_000001.11:2680183:G:C',
+        'hgvs': 'NC_000001.11:g.2680184G>C',
+        'organism': 'Homo sapiens',
+        'rsid': [],
+        'qual': '100',
+        'annotations': {},
+        'vrs_digest': 'test_digest',
+        'ca_id': 'CA1234567890'
+    }, None)
+    writer = SpyWriter()
+    adapter = STARRseqVariantBiosample(
+        filepath='./tests/fixtures/IGVFFI7664HHXI_starr_seq.example.tsv',
+        writer=writer,
+        label='variant_biosample',
+        validate=True,
+    )
+    with patch('builtins.open', mock_open(read_data=mock_bed_data_log2_ci)):
+        with pytest.raises(ValueError, match='non-positive CI'):
+            adapter.process_file()
 
 
 def test_invalid_label(mock_file_fileset, mock_load_variant, mock_seqrepo_and_translator):
