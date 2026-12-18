@@ -24,11 +24,7 @@ from adapters.archive_utils import get_file_accession
 from adapters.helpers import get_file_fileset_by_accession_in_arangodb
 from adapters.ontology_inspector import (
     ALL_VALUES_FROM,
-    HAS_DB_XREF,
-    HAS_OBO_NAMESPACE,
-    HAS_RELATED_SYNONYM,
     INTERSECTION_OF,
-    ON_PROPERTY,
     RDF_FIRST,
     RDF_REST,
     SOME_VALUES_FROM,
@@ -110,6 +106,13 @@ class Ontology:
     # Direct triples on the class.
     SUBCLASS = 'http://www.w3.org/2000/01/rdf-schema#subClassOf'
     DB_XREF = 'http://www.geneontology.org/formats/oboInOwl#hasDbXref'
+    # NamedNodes for store queries. DB_XREF above is the edge-name key.
+    ON_PROPERTY = pyoxigraph.NamedNode(
+        'http://www.w3.org/2002/07/owl#onProperty')
+    HAS_DB_XREF = pyoxigraph.NamedNode(
+        'http://www.geneontology.org/formats/oboInOwl#hasDbXref')
+    HAS_OBO_NAMESPACE = pyoxigraph.NamedNode(
+        'http://www.geneontology.org/formats/oboInOwl#hasOBONamespace')
     # owl:onProperty values inside an owl:Restriction under rdfs:subClassOf.
     # develops_from and achieves_planned_objective are portal relations and
     # are not in the type_uri enum, so they are left out. These three plus
@@ -330,10 +333,6 @@ class Ontology:
         tail = iri.split('/')[-1]
         term_id = Ontology._get_term_id(tail)
         synonyms = inspector.get_synonyms(subject)
-        for synonym in inspector.objects(subject, HAS_RELATED_SYNONYM):
-            text = node_text(synonym)
-            if text not in synonyms:
-                synonyms.append(text)
         fields = inspector.definition_fields(subject)
         props = {
             '_key': key,
@@ -405,7 +404,7 @@ class Ontology:
     def _subontology(self, inspector, subject):
         if self.ontology != 'go':
             return None
-        for namespace in inspector.objects(subject, HAS_OBO_NAMESPACE):
+        for namespace in inspector.objects(subject, Ontology.HAS_OBO_NAMESPACE):
             text = node_text(namespace)
             if text in Ontology.GO_SUBONTOLGIES:
                 return text
@@ -432,7 +431,7 @@ class Ontology:
 
     def _write_restriction(self, inspector, cls, restriction):
         """Write has-part, part-of, and derives-from edges from one restriction."""
-        for prop in inspector.objects(restriction, ON_PROPERTY):
+        for prop in inspector.objects(restriction, Ontology.ON_PROPERTY):
             predicate = node_text(prop)
             if predicate not in Ontology.RESTRICTION_PREDICATES:
                 continue
@@ -493,7 +492,7 @@ class Ontology:
 
     def _write_edges_dbxrefs(self, inspector):
         """Write oboInOwl:hasDbXref literals. These are not OWL restrictions."""
-        for subject, dbxref in inspector.subject_objects(HAS_DB_XREF):
+        for subject, dbxref in inspector.subject_objects(Ontology.HAS_DB_XREF):
             if is_blank(subject) or not isinstance(dbxref, pyoxigraph.Literal):
                 continue
             self._write_term(inspector, subject)

@@ -43,7 +43,6 @@ INTERSECTION_OF = N(OWL + 'intersectionOf')
 UNION_OF = N(OWL + 'unionOf')
 EQUIVALENT_CLASS = N(OWL + 'equivalentClass')
 DISJOINT_WITH = N(OWL + 'disjointWith')
-ON_PROPERTY = N(OWL + 'onProperty')
 OWL_IMPORTS = N(OWL + 'imports')
 CLASS_TYPES = {N(OWL + 'Class'), N(RDFS + 'Class'), N(SKOS + 'Concept')}
 DATATYPE = RDFS + 'Datatype'
@@ -60,8 +59,6 @@ OBOINOWL_DEPRECATED = N(OBO_OWL + 'deprecated')
 # BAO vocabulary modules use this IRI, not oboInOwl:deprecated.
 OBO_DEPRECATED = N(OBO + 'deprecated')
 OBOINOWL_OBSOLETE_CLASS = N(OBO_OWL + 'ObsoleteClass')
-HAS_DB_XREF = N(OBO_OWL + 'hasDbXref')
-HAS_OBO_NAMESPACE = N(OBO_OWL + 'hasOBONamespace')
 
 # OLS shows one heading per property. The heading is Definition for IAO:0000115
 # and for a property whose local name is "definition". Dublin Core description
@@ -357,7 +354,7 @@ class Inspector:
 
     def get_synonyms(self, entity):
         synonyms = []
-        for predicate in (HAS_EXACT_SYNONYM, ALTERNATIVE_TERM):
+        for predicate in (HAS_EXACT_SYNONYM, ALTERNATIVE_TERM, HAS_RELATED_SYNONYM):
             for obj in self.objects(entity, predicate):
                 synonyms.append(node_text(obj))
         return list(dict.fromkeys(synonyms))
