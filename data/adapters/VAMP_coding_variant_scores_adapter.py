@@ -18,6 +18,12 @@ from adapters.writer import Writer
 # variant	score	standard_error	rep1_tile1_score	rep1_tile2_score	rep1_tile3_score	rep2_tile1_score	rep2_tile2_score	rep2_tile3_score	rep3_tile1_score	rep3_tile2_score	rep3_tile3_score
 # ENSP00000218099.2:p.Ile334Val	1.0288110839938078	0.07662282613325597			0.9213742806403278			0.9878924294091088			1.1771665419319868
 
+# Example line from TSC2 VAMP-seq (IGVFFI9747KART.tsv.gz) - replicate columns unsuffixed
+# ("rep1"/"rep2"/"rep3" instead of "rep1_score"/etc.) and a "functional_class" column, both
+# normalized on load via FIELD_NAME_OVERRIDES / STRING_FIELDS below.
+# variant	score	standard_error	rep1	rep2	rep3	functional_class
+# ENSP00000219476.3:p.Ala1617Cys	1.09621339645038	0.0421330748780489	1.09689940106517	1.13799928027744	1.05374150800851	functionally_normal
+
 # Note: parsing phenotype term from input arg for now, possible to query it from funcional_assay_mechanisms
 # An extra set of coding variants for VAMP-seq (e.g. aa changes to Ter requiring multiple bases & synonymous variants) are loaded from data/data_loading_support_files/map_VAMP_synonmous_variants.py
 
@@ -29,6 +35,13 @@ class VAMPAdapter(BaseAdapter):
     PHENOTYPE_EDGE_NAME = 'mutational effect'
     PHENOTYPE_EDGE_INVERSE_NAME = 'altered due to mutation'
     CHUNK_SIZE = 1000
+    # some VAMP-seq files spell replicate columns without the "_score" suffix - normalize to
+    # match every other VAMP-seq file's column naming.
+    FIELD_NAME_OVERRIDES = {'rep1': 'rep1_score',
+                            'rep2': 'rep2_score', 'rep3': 'rep3_score'}
+    # functional_class (functionally_normal / functionally_abnormal / indeterminate) is a
+    # categorical call, not a score - every other column loaded here is numeric.
+    STRING_FIELDS = ['functional_class']
 
     def __init__(self, filepath, label='coding_variants_phenotypes', phenotype_term=None, writer: Optional[Writer] = None, validate=False, **kwargs):
         self.file_accession = get_file_accession(filepath)
@@ -87,7 +100,12 @@ class VAMPAdapter(BaseAdapter):
                     }
                     for i, value in enumerate(row[1:], 1):
                         prop = {}
-                        prop[self.header[i]] = float(value) if value else None
+                        field = self.FIELD_NAME_OVERRIDES.get(
+                            self.header[i], self.header[i])
+                        if field in self.STRING_FIELDS:
+                            prop[field] = value if value != '' else None
+                        else:
+                            prop[field] = float(value) if value != '' else None
                         _props.update(prop)
 
                     if self.validate:

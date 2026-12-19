@@ -75,6 +75,39 @@ def test_process_file_coding_variants_phenotypes(
     assert first_item['biosample_term'] == 'ontology_terms/test_sample'
 
 
+SAMPLE_TSV_FUNCTIONAL_CLASS = (
+    'variant\tscore\tstandard_error\trep1\trep2\trep3\tfunctional_class\n'
+    'ENSP00000360372.3:p.Ala103Cys\t0.902654998066618\t0.0551255935523091\t0.79741948771822\t0.983743944202336\t0.926801562279298\tfunctionally_normal\n'
+    'ENSP00000218099.2:p.Ile334Val\t1.0288110839938078\t0.07662282613325597\t\t0.9878924294091088\t1.1771665419319868\t\n'
+)
+
+
+@patch('adapters.VAMP_coding_variant_scores_adapter.get_file_fileset_by_accession_in_arangodb', return_value=MOCKED_GET_FILES_FILESET_ARANGO_RETURN)
+@patch('adapters.VAMP_coding_variant_scores_adapter.bulk_query_coding_variants_in_arangodb', return_value=MOCKED_CODING_VARIANTS)
+@patch('adapters.VAMP_coding_variant_scores_adapter.bulk_query_coding_variants_from_hgvsc_in_arangodb', return_value=MOCKED_CODING_VARIANTS_hgvsc)
+@patch('gzip.open', new_callable=mock_open, read_data=SAMPLE_TSV_FUNCTIONAL_CLASS)
+def test_process_file_renames_rep_columns_and_keeps_functional_class_as_string(
+        mock_file_fileset, mock_gzip_open, mock_bulk_query, mock_bulk_query_hgvsc,
+        mock_ontology_term_validator):
+    writer = SpyWriter()
+    adapter = VAMPAdapter(
+        'IGVFFI9747KART.tsv.gz',
+        label='coding_variants_phenotypes',
+        phenotype_term='BAO_0040014',
+        writer=writer,
+        validate=True
+    )
+    adapter.process_file()
+
+    first_item = json.loads(writer.contents[0])
+    second_item = json.loads(writer.contents[4])
+    assert first_item['rep1_score'] == 0.79741948771822
+    assert first_item['rep2_score'] == 0.983743944202336
+    assert first_item['rep3_score'] == 0.926801562279298
+    assert first_item['functional_class'] == 'functionally_normal'
+    assert second_item['functional_class'] is None
+
+
 def test_invalid_label():
     writer = SpyWriter()
     with pytest.raises(ValueError, match='Invalid label: invalid_label. Allowed values: coding_variants_phenotypes'):

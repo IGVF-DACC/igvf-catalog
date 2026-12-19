@@ -3425,13 +3425,22 @@ TopLD.variants:
   pypy3: false
   datafiles: *topld_datafiles # same (ancestry, chr) -> (annotation, LD) file manifest as "TopLD.topld_linkage_disequilibrium" above
 
-# Example: python3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI0629IIQU.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_VAMP_IGVFFI0629IIQU.jsonl --label coding_variants_phenotypes --phenotype_term OBA_0000128
-# Example: python3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI2574RDFO.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_VAMP_IGVFFI2574RDFO.jsonl --label coding_variants_phenotypes --phenotype_term OBA_0000128
-# Example: python3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI8624EJBZ.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_VAMP_MultiSTEP_IGVFFI8624EJBZ.jsonl --label coding_variants_phenotypes --phenotype_term GO_0017187
+# Example: python3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI0629IIQU.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_VAMP_IGVFFI0629IIQU.jsonl --label coding_variants_phenotypes --phenotype_term BAO_0040014
 # Example: python3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI9355QMWI.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_VAMP_MultiSTEP_IGVFFI9355QMWI.jsonl --label coding_variants_phenotypes --phenotype_term GO_0017187
-# Example: python3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI6920DGHF.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_VAMP_MultiSTEP_IGVFFI6920DGHF.jsonl --label coding_variants_phenotypes --phenotype_term GO_0009306
-# Example: python3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI0455SCQH.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_VAMP_MultiSTEP_IGVFFI0455SCQH.jsonl --label coding_variants_phenotypes --phenotype_term GO_0009306
-# Example: python3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI8987JRZH.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_VAMP_MultiSTEP_IGVFFI8987JRZH.jsonl --label coding_variants_phenotypes --phenotype_term GO_0009306
+# New analysis sets loaded with phenotype_term BAO_0040014 (protein abundance) rather than
+# OBA_0000128 (protein stability), used by the earlier CYP2C19/G6PD files above.
+# Example: python3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI9467QWXP.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_VAMP_IGVFFI9467QWXP.jsonl --label coding_variants_phenotypes --phenotype_term BAO_0040014
+# Example: python3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI1420HTZM.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_VAMP_IGVFFI1420HTZM.jsonl --label coding_variants_phenotypes --phenotype_term BAO_0040014
+# New F9 MultiSTEP files, each a new replicate/condition file within an analysis set that
+# already has an earlier loaded file - reuses that sibling file's existing phenotype_term.
+# Example: python3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI6777XLPR.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_VAMP_MultiSTEP_IGVFFI6777XLPR.jsonl --label coding_variants_phenotypes --phenotype_term GO_0009306
+# Example: python3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI1219LMXE.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_VAMP_MultiSTEP_IGVFFI1219LMXE.jsonl --label coding_variants_phenotypes --phenotype_term GO_0009306
+# Example: python3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI2760MFIR.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_VAMP_MultiSTEP_IGVFFI2760MFIR.jsonl --label coding_variants_phenotypes --phenotype_term GO_0017187
+# Example: python3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI1103IUYY.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_VAMP_MultiSTEP_IGVFFI1103IUYY.jsonl --label coding_variants_phenotypes --phenotype_term GO_0009306
+# Combined MultiSTEP analysis set across all 5 F9 antibody conditions - no sibling file to
+# inherit a term from, so loaded with the same BAO_0040014 (protein abundance) term as the
+# other new genes above.
+# Example: python3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI7050PRNJ.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_VAMP_MultiSTEP_IGVFFI7050PRNJ.jsonl --label coding_variants_phenotypes --phenotype_term BAO_0040014
 # Note an extra set of coding variants were loaded via data_loading_support_files/data/data_loading_support_files/map_VAMP_synonmous_variants.py as a temporary solution to cover aa changes not in prediction groups
 VAMPAdapter.vamp_coding_variants_phenotypes:
   collection: coding_variants_phenotypes
@@ -3441,12 +3450,14 @@ VAMPAdapter.vamp_coding_variants_phenotypes:
   command: pypy3 data_parser.py --adapter VAMPAdapter --output-bucket igvf-catalog-parsed-collections --filepath {datafile} --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_IGVFFI5890AHYL.jsonl --label vamp_coding_variants_phenotypes
   datafiles:
     - https://api.data.igvf.org/tabular-files/IGVFFI0629IIQU/@@download/IGVFFI0629IIQU.tsv.gz # CYP2C19
-    - https://api.data.igvf.org/tabular-files/IGVFFI2574RDFO/@@download/IGVFFI2574RDFO.tsv.gz # G6PD
-    - https://api.data.igvf.org/tabular-files/IGVFFI8624EJBZ/@@download/IGVFFI8624EJBZ.tsv.gz # F9
     - https://api.data.igvf.org/tabular-files/IGVFFI9355QMWI/@@download/IGVFFI9355QMWI.tsv.gz # F9
-    - https://api.data.igvf.org/tabular-files/IGVFFI6920DGHF/@@download/IGVFFI6920DGHF.tsv.gz # F9
-    - https://api.data.igvf.org/tabular-files/IGVFFI0455SCQH/@@download/IGVFFI0455SCQH.tsv.gz # F9
-    - https://api.data.igvf.org/tabular-files/IGVFFI8987JRZH/@@download/IGVFFI8987JRZH.tsv.gz # F9
+    - https://api.data.igvf.org/tabular-files/IGVFFI9467QWXP/@@download/IGVFFI9467QWXP.tsv.gz # TSC2
+    - https://api.data.igvf.org/tabular-files/IGVFFI1420HTZM/@@download/IGVFFI1420HTZM.tsv.gz # G6PD
+    - https://api.data.igvf.org/tabular-files/IGVFFI6777XLPR/@@download/IGVFFI6777XLPR.tsv.gz # F9
+    - https://api.data.igvf.org/tabular-files/IGVFFI1219LMXE/@@download/IGVFFI1219LMXE.tsv.gz # F9
+    - https://api.data.igvf.org/tabular-files/IGVFFI2760MFIR/@@download/IGVFFI2760MFIR.tsv.gz # F9
+    - https://api.data.igvf.org/tabular-files/IGVFFI1103IUYY/@@download/IGVFFI1103IUYY.tsv.gz # F9
+    - https://api.data.igvf.org/tabular-files/IGVFFI7050PRNJ/@@download/IGVFFI7050PRNJ.tsv.gz # F9 (combined MultiSTEP)
 
 # Example: python3 data_parser.py --adapter VariantPaintingAdapter --output-bucket igvf-catalog-parsed-collections --filepath ~/dataset/IGVFFI9499PJFU.tsv.gz --output-bucket-key coding_variants_phenotypes/coding_variants_phenotypes_variant_painting_IGVFFI9499PJFU.jsonl --label coding_variants_phenotypes
 VariantPaintingAdapter.coding_variants_phenotypes:
