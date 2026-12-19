@@ -312,13 +312,12 @@
           ]
         },
         "publication": {
-          "title": "Publication",
+          "$ref": "../mixins.json#/publication",
           "type": [
             "string",
             "null"
           ],
-          "description": "Publication identifier associated with the file set.",
-          "example": "PMID:34017130"
+          "description": "Publication identifier associated with the file set."
         },
         "collections": {
           "title": "Collections",

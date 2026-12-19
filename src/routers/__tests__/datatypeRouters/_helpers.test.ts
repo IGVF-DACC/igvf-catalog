@@ -1,4 +1,24 @@
-import { distanceGeneVariant } from '../../datatypeRouters/_helpers'
+import { distanceGeneVariant, withPmidPrefix } from '../../datatypeRouters/_helpers'
+
+describe('withPmidPrefix', () => {
+  it('prefixes a bare pmid', () => {
+    expect(withPmidPrefix('32778093')).toBe('PMID:32778093')
+    expect(withPmidPrefix(32778093)).toBe('PMID:32778093')
+  })
+
+  it('does not double-prefix a value already shaped like the API\'s own pmids output', () => {
+    expect(withPmidPrefix('PMID:32778093')).toBe('PMID:32778093')
+  })
+
+  it('normalizes a lowercase or mixed-case pmid: prefix to the canonical PMID: form', () => {
+    expect(withPmidPrefix('pmid:32778093')).toBe('PMID:32778093')
+    expect(withPmidPrefix('Pmid:32778093')).toBe('PMID:32778093')
+  })
+
+  it('preserves an unassigned suffix', () => {
+    expect(withPmidPrefix('PMID:unassigned123')).toBe('PMID:unassigned123')
+  })
+})
 
 describe('distanceGeneVariant', () => {
   it('measures distance to the gene start for a + strand gene', () => {

@@ -16,7 +16,7 @@ describe('variantsDiseasesRouters.variantsFromDiseases', () => {
         disease: 'ontology_terms/MONDO_0009861',
         gene_name: 'CFTR',
         assertion: 'Pathogenic',
-        pmids: ['http://pubmed.ncbi.nlm.nih.gov/2574002'],
+        pmids: ['PMID:2574002'],
         class: 'observed data',
         method: null,
         label: null,
@@ -53,7 +53,7 @@ describe('variantsDiseasesRouters.variantsFromDiseases', () => {
         disease: 'ontology_terms/MONDO_0009861',
         gene_name: 'CFTR',
         assertion: 'Likely Pathogenic',
-        pmids: ['http://pubmed.ncbi.nlm.nih.gov/9450897'],
+        pmids: ['PMID:9450897'],
         class: 'observed data',
         method: null,
         label: null,
@@ -104,7 +104,7 @@ describe('variantsDiseasesRouters.variantsFromDiseases', () => {
       disease: 'ontology_terms/MONDO_0009861',
       gene_name: 'CFTR',
       assertion: 'Pathogenic',
-      pmids: ['http://pubmed.ncbi.nlm.nih.gov/2574002'],
+      pmids: ['PMID:2574002'],
       class: 'observed data',
       method: null,
       label: null,
@@ -141,7 +141,7 @@ describe('variantsDiseasesRouters.diseaseFromVariants', () => {
         disease: 'ontology_terms/MONDO_0009861',
         gene_name: 'CFTR',
         assertion: 'Pathogenic',
-        pmids: ['http://pubmed.ncbi.nlm.nih.gov/2574002'],
+        pmids: ['PMID:2574002'],
         class: 'observed data',
         method: null,
         label: null,
@@ -179,7 +179,7 @@ describe('variantsDiseasesRouters.diseaseFromVariants', () => {
         disease: 'ontology_terms/MONDO_0009861',
         gene_name: 'CFTR',
         assertion: 'Pathogenic',
-        pmids: ['http://pubmed.ncbi.nlm.nih.gov/2574002'],
+        pmids: ['PMID:2574002'],
         class: 'observed data',
         method: null,
         label: null,
@@ -207,6 +207,21 @@ describe('variantsDiseasesRouters.diseaseFromVariants', () => {
 
     expect(result).toEqual(mockResult)
     expect(dbModule.db.query).toHaveBeenCalledTimes(2)
+  })
+
+  it('allows pmid alone to identify the variant, skipping variantIDSearch', async () => {
+    const query = jest.spyOn(dbModule.db, 'query').mockResolvedValue({
+      all: jest.fn().mockResolvedValue([])
+    } as any)
+
+    const input = { pmid: '2574002', page: 0 } as any
+    await variantsDiseasesRouters.diseaseFromVariants({
+      input, ctx: {}, type: 'query', path: '', getRawInput: async () => input, signal: undefined, batchIndex: 0
+    })
+
+    expect(dbModule.db.query).toHaveBeenCalledTimes(1)
+    expect(query.mock.calls[0][0]).not.toContain('record._from IN')
+    expect(query.mock.calls[0][0]).toContain('PMID:2574002')
   })
 
   it('throws BAD_REQUEST when no variant identifying property is defined', async () => {

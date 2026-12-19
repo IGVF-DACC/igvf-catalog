@@ -110,5 +110,24 @@
     "title": "Log2 Fold Change",
     "description": "Log2 fold change of the measured or predicted effect.",
     "type": "number"
+  },
+  "pmids": {
+    "title": "PubMed IDs",
+    "type": "array",
+    "description": "PubMed identifiers for publications supporting this record.",
+    "items": {
+      "type": "string",
+      "pattern": "^PMID:(?:unassigned)?[0-9]+$"
+    },
+    "example": [
+      "PMID:23836931"
+    ]
+  },
+  "publication": {
+    "title": "Publication",
+    "description": "Publication identifier associated with the record. The source portal's own publication_identifiers often lead with a DOI or PMCID rather than a PMID, so all three forms are accepted.",
+    "type": "string",
+    "pattern": "^(PMID:(?:unassigned)?[0-9]+|doi:\\S+|PMCID:PMC[0-9]+)$",
+    "example": "PMID:34017130"
   }
 }
